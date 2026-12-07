@@ -1,4 +1,5 @@
 import Mascot from "../components/Mascot";
+import QualifyingDraw from "../components/QualifyingDraw";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
 import { motion } from "framer-motion";
@@ -91,6 +92,7 @@ export default function TournamentPage() {
               {m.champion ? <p className="text-sm"><b>{m.champion}</b> won, <b>{m.runnerUp}</b> finished second.</p> : <p className="text-sm">{soon ? "Not played yet." : "Champion not recorded in the data."}</p>}
               {d.motmLeaders?.rows?.length > 0 && <p className="mt-2 text-sm">Most player-of-the-match awards: <b>{d.motmLeaders.rows[0].player}</b> ({d.motmLeaders.rows[0].awards}).</p>}</div>
           </div>
+          {seasonId === "EURO-2028" && <div className="mt-8"><QualifyingDraw /></div>}
         </>}
 
         {tab === "Matches" && <Section title="All matches" hint="Click a match for its Match Center. Upcoming fixtures are shown as Coming soon.">

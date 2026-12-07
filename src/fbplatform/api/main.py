@@ -20,7 +20,7 @@ from ..dashboard import queries as Q
 from ..viz import common as C
 from ..viz import export as X
 from ..viz.filters import Filters
-from . import charts, finalissima, store, tournaments, wc2030
+from . import charts, euro2028, finalissima, store, tournaments, wc2030
 from .serialize import chart_payload, records, scalar, table
 
 app = FastAPI(title="Football analytics API", version="1.0")
@@ -135,6 +135,12 @@ def finalissima_editions():
 @app.get("/api/wc2030")
 def world_cup_2030():
     return {"facts": wc2030.FACTS, "sources": wc2030.SOURCES}
+
+
+@app.get("/api/euro2028")
+def euro_2028():
+    """Euro 2028 qualifying draw (6 Dec 2026): curated and sourced; the finals groups are not drawn yet."""
+    return {"facts": euro2028.FACTS, "sources": euro2028.SOURCES}
 
 
 @app.get("/api/players/search")

@@ -45,6 +45,7 @@ export interface Lookups {
 export const useLookups = () => useQuery({ queryKey: ["lookups"], queryFn: () => http<Lookups>("/api/lookups"), staleTime: Infinity });
 export const useTournaments = () => useQuery({ queryKey: ["tournaments"], queryFn: () => http<{ editions: Edition[]; wc2030: any }>("/api/tournaments"), staleTime: STALE });
 export const useTournament = (season: string) => useQuery({ queryKey: ["tournament", season], queryFn: () => http<any>(`/api/tournament/${season}`), staleTime: STALE });
+export const useEuro2028 = () => useQuery({ queryKey: ["euro2028"], queryFn: () => http<{ facts: any; sources: { label: string; url: string }[] }>("/api/euro2028"), staleTime: Infinity });
 export const useWc2030 = () => useQuery({ queryKey: ["wc2030"], queryFn: () => http<{ facts: any; sources: { label: string; url: string }[] }>("/api/wc2030"), staleTime: Infinity });
 export const useHealth = () => useQuery({ queryKey: ["health"], queryFn: () => http<{ ok: boolean; database: string; message: string | null }>("/api/health"), refetchInterval: 30000, retry: 0 });
 export const predict = (body: Record<string, any>) => http<any>("/api/ml/predict", body);
