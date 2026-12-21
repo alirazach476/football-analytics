@@ -4,6 +4,8 @@ import PlayerLink from "../PlayerLink";
 import { Table } from "../../api";
 import CountryFlag from "../CountryFlag";
 import { teamPalette } from "../../data/teamColors";
+import EditionLineup from "./EditionLineup";
+import { LINEUP } from "../../data/broadcast";
 
 export interface Player { team_name: string; player_key?: number | null; player: string; jersey_number?: number | null; is_starter?: boolean | null; minutes_played?: number | null; note?: string | null; primary_position?: string | null; line?: string | null }
 
@@ -18,9 +20,9 @@ const POS: Record<string, [string, "GK" | "DF" | "DM" | "MF" | "AM" | "FW", numb
   Forward: ["FW", "FW", 0.5], "Center Forward": ["ST", "FW", 0.5], "Left Center Forward": ["ST", "FW", 0.4], "Right Center Forward": ["ST", "FW", 0.6], Striker: ["ST", "FW", 0.5], "Secondary Striker": ["SS", "FW", 0.5],
   "Left Wing": ["LW", "FW", 0.08], "Right Wing": ["RW", "FW", 0.92],
 };
-const LINES: ("FW" | "AM" | "MF" | "DM" | "DF" | "GK")[] = ["FW", "AM", "MF", "DM", "DF", "GK"];     // attack at the top of the pitch
-const info = (p: Player) => POS[p.primary_position ?? ""];
-const tagName = (n: string) => { const w = n.trim().split(/\s+/); return (w.length <= 2 ? w[w.length - 1] : n).toUpperCase(); };   // long legal names are shown in full: a surname guess would be wrong for many
+export const LINES: ("FW" | "AM" | "MF" | "DM" | "DF" | "GK")[] = ["FW", "AM", "MF", "DM", "DF", "GK"];     // attack at the top of the pitch
+export const info = (p: Player) => POS[p.primary_position ?? ""];
+export const tagName = (n: string) => { const w = n.trim().split(/\s+/); return (w.length <= 2 ? w[w.length - 1] : n).toUpperCase(); };   // long legal names are shown in full: a surname guess would be wrong for many
 
 /** Dark pitch with bright markings (own half at the bottom, goal box under the keeper), like a TV line-up graphic. */
 export function FootballPitch({ children, lines = 5 }: { children?: ReactNode; lines?: number }) {
@@ -77,9 +79,21 @@ function TeamBanner({ team, c1, c2, shape, manager }: { team: string; c1: string
   );
 }
 
+export function layoutOf(players: Player[]) {
+  const starters = players.filter((p) => p.is_starter), bench = players.filter((p) => !p.is_starter);
+  const usePitch = starters.length >= 9 && starters.every((p) => info(p));
+  const lines = LINES.map((l) => ({ l, ps: starters.filter((p) => info(p)?.[1] === l).sort((a, b) => info(a)![2] - info(b)![2]) })).filter((x) => x.ps.length);
+  const generic = starters.some((p) => ["Defender", "Midfielder", "Forward"].includes(p.primary_position ?? ""));
+  const shape = lines.filter((x) => x.l !== "GK").map((x) => x.ps.length).reverse().join("-");
+  return { starters, bench, usePitch, lines, generic, shape };
+}
+export type Layout = ReturnType<typeof layoutOf>;
+
 /** Broadcast line-up: starting XI laid out on the pitch by recorded position (lines and left/right order), substitutes below. The shape (e.g. 4-2-3-1) is derived from those positions, not from tracking data. */
 export interface Manager { name: string; source: string; level: string }
-export default function TeamLineup({ team, players, color, manager }: { team: string; players: Player[]; color?: string; manager?: Manager }) {
+export default function TeamLineup({ team, players, color, manager, themeKey }: { team: string; players: Player[]; color?: string; manager?: Manager; themeKey?: string }) {
+  const lay = layoutOf(players);
+  if (themeKey && LINEUP[themeKey] && lay.usePitch) return <EditionLineup team={team} layout={lay} manager={manager} themeKey={themeKey} />;
   const [c1, c2] = teamPalette(team, [color ?? "#334155", "#94a3b8"]);
   const starters = players.filter((p) => p.is_starter), bench = players.filter((p) => !p.is_starter);
   const usePitch = starters.length >= 9 && starters.every((p) => info(p));

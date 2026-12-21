@@ -7,6 +7,9 @@ import CountryFlag from "../CountryFlag";
 import { MatchRow, compLabel, dateLabel, editionLabel, fmtMinute, stageLine, statusOf } from "./matchUtils";
 import MatchStatusBadge from "./MatchStatusBadge";
 import PlayerLink from "../PlayerLink";
+import EditionScorecard from "./EditionScorecard";
+import { SCORE } from "../../data/broadcast";
+import { finalLogo } from "../../data/finalLogos";
 
 export interface TimelineEvt { minute?: number | null; minute_added?: number | null; kind: string; detail_type?: string | null; card?: string | null; team_name: string; player?: string | null; other_player?: string | null; assist?: string | null; player_key?: number | null; assist_key?: number | null; side: "home" | "away"; scoring_side: "home" | "away" }
 
@@ -52,6 +55,7 @@ export default function MatchScoreboard({ match: m, events = [], theme, goalsCom
     m.referee_name ? { icon: <RefIcon size={14} />, text: `Referee: ${m.referee_name}` } : null,
     m.attendance ? { icon: <Users size={14} />, text: `Attendance ${Number(m.attendance).toLocaleString()}` } : null,
   ].filter(Boolean) as { icon: JSX.Element; text: string }[];
+  const fin = finalLogo(m.season_id, m.stage_name);
   const hasGoals = events.some((e) => e.kind === "Goal" || e.kind === "Own goal");
   const digit = (v: React.ReactNode, win: boolean, k: string) => <motion.span key={k} initial={{ y: -40, opacity: 0, rotateX: 80 }} animate={{ y: 0, opacity: 1, rotateX: 0 }} transition={{ delay: 0.3, type: "spring", damping: 14 }} className="inline-block" style={{ opacity: win || !played ? 1 : 0.8 }}>{v}</motion.span>;
   return (
@@ -68,12 +72,19 @@ export default function MatchScoreboard({ match: m, events = [], theme, goalsCom
       {/* ribbon */}
       <header className="flex flex-wrap items-stretch justify-between gap-y-2">
         <div className="bc-slant-l flex items-center gap-3 py-2 pl-4 pr-12 sm:pr-16" style={{ background: `linear-gradient(90deg, ${theme.primary}, color-mix(in srgb, ${theme.primary} 60%, ${theme.secondary}))`, color: "var(--c-on-primary)" }}>
-          <img src={theme.logo} alt={`${compLabel(m)} ${editionLabel(m.season_id)} logo`} className="h-11 w-11 rounded-lg bg-white p-1 object-contain shadow-lg" />
+          {fin ? <img src={fin} alt={`${compLabel(m)} ${editionLabel(m.season_id)} final match logo`} className="-my-1 h-28 w-auto rounded-lg object-contain shadow-xl sm:h-32" /> : <img src={theme.logo} alt={`${compLabel(m)} ${editionLabel(m.season_id)} logo`} className="h-11 w-11 rounded-lg bg-white p-1 object-contain shadow-lg" />}
           <div className="leading-tight"><div className="font-display text-base font-bold uppercase tracking-[0.12em] sm:text-lg">{compLabel(m)} {editionLabel(m.season_id)}</div><div className="text-[11px] font-bold uppercase tracking-[0.2em] opacity-85">{stageLine(m)}</div></div>
         </div>
         <div className="flex items-center gap-3 px-4 py-2"><MatchStatusBadge status={status} />{m.matchday ? <span className="hidden text-xs font-bold uppercase tracking-widest opacity-75 sm:inline">Matchday {m.matchday}</span> : null}</div>
       </header>
 
+      {SCORE[theme.key] ? (
+        <div className="px-3 pb-8 pt-6 sm:px-10 sm:pb-10">
+          <EditionScorecard match={m} events={events} themeKey={theme.key} />
+          {goalsComplete === false && <p className="mt-3 text-center text-[11px] opacity-60">Recorded goal events do not add up to the final score for this match, so the scorers list may be incomplete.</p>}
+          {!played && <div className="mx-auto mt-3 max-w-[22rem] text-center text-xs font-semibold opacity-85">{m.fixture_detail ?? "Kick-off time to be confirmed"}</div>}
+        </div>
+      ) : (<>
       {/* teams + score */}
       <div className="grid grid-cols-[1fr_auto_1fr] items-center gap-2 px-3 pb-8 pt-6 sm:gap-6 sm:px-10 sm:pb-12 sm:pt-8">
         <Side name={m.home_team_name} side="home" color={hc} color2={hc2} winner={hw} played={!!played} />
@@ -97,6 +108,8 @@ export default function MatchScoreboard({ match: m, events = [], theme, goalsCom
           <GoalScorers events={events} side="home" color={hc} /><GoalScorers events={events} side="away" color={ac} />
           {goalsComplete === false && <p className="col-span-2 text-center text-[11px] opacity-60">Recorded goal events do not add up to the final score for this match, so the scorers list may be incomplete.</p>}
         </div>)}
+
+      </>)}
 
       {/* ticker */}
       <footer className="flex flex-wrap gap-x-6 gap-y-1.5 border-t-2 px-4 py-2.5 text-xs sm:px-10" style={{ borderColor: theme.primary, background: "rgba(0,0,0,.55)" }}>

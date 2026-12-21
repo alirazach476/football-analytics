@@ -71,7 +71,7 @@ export function MatchCenterView({ matchKey, embedded = false }: { matchKey: stri
         </div>}
 
         {cur === "Lineups" && <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-          <TeamLineup team={m.home_team_name} players={playersOf(d.lineups, m.home_team_name)} color={theme.primary} manager={d.managers.home} /><TeamLineup team={m.away_team_name} players={playersOf(d.lineups, m.away_team_name)} color={theme.secondary} manager={d.managers.away} />
+          <TeamLineup team={m.home_team_name} players={playersOf(d.lineups, m.home_team_name)} color={theme.primary} manager={d.managers.home} themeKey={theme.key} /><TeamLineup team={m.away_team_name} players={playersOf(d.lineups, m.away_team_name)} color={theme.secondary} manager={d.managers.away} themeKey={theme.key} />
           <p className="col-span-full text-xs" style={{ color: "var(--c-muted)" }}>{d.managers.home || d.managers.away ? "Managers come from StatsBomb match data or the Wikipedia match box; where only the tournament head coach is known it says so." : "No manager is recorded for this match in the sources."}</p>
         </div>}
 

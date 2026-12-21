@@ -80,8 +80,8 @@ export default function FinalissimaPage({ slug }: { slug: string }) {
         </div>}
         {cur === "Statistics" && <StatisticsComparison stats={stats} home={m.home_team_name} away={m.away_team_name} />}
         {cur === "Lineups" && <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
-          <TeamLineup team={m.home_team_name} players={e.lineups.filter((p) => p.team_name === m.home_team_name)} manager={e.managers.home} />
-          <TeamLineup team={m.away_team_name} players={e.lineups.filter((p) => p.team_name === m.away_team_name)} manager={e.managers.away} /></div>}
+          <TeamLineup team={m.home_team_name} players={e.lineups.filter((p) => p.team_name === m.home_team_name)} manager={e.managers.home} themeKey={theme.key} />
+          <TeamLineup team={m.away_team_name} players={e.lineups.filter((p) => p.team_name === m.away_team_name)} manager={e.managers.away} themeKey={theme.key} /></div>}
         {cur === "Events" && <MatchTimeline events={e.timeline} match={m} />}
         {cur === "Details & sources" && <div className="space-y-6">
           {Object.keys(e.officials).length > 0 && <Section title="Match officials"><div className="card divide-y p-0" style={{ borderColor: "var(--c-border)" }}>{Object.entries(e.officials).map(([k, v]) => <div key={k} className="grid gap-1 p-3 sm:grid-cols-[11rem_1fr]" style={{ borderColor: "var(--c-border)" }}><span className="text-xs font-bold uppercase tracking-wide" style={{ color: "var(--c-primary)" }}>{k}</span><span className="text-sm">{v}</span></div>)}</div></Section>}

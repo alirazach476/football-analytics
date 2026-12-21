@@ -6,6 +6,7 @@ import { useTournaments, type Edition } from "../api";
 import { THEMES } from "../theme/editions";
 import { Callout, PageHeader, Section, Skeleton } from "../components/ui";
 import CountryFlag from "../components/CountryFlag";
+import TeamCrest from "../components/TeamCrest";
 
 const COMPS = [
   { id: "WC", label: "FIFA World Cup", trophy: "wc", theme: "wc-2026", cadence: "every 4 years" },
@@ -16,7 +17,7 @@ const COMPS = [
 ] as const;
 
 const label = (e: Edition) => (e.competition === "UNL" ? e.seasonId.replace("UNL-", "") : String(e.year));
-const Team = ({ name, size = 20 }: { name: string; size?: number }) => <span className="inline-flex items-center gap-1.5"><CountryFlag country={name} size={size} />{name}</span>;
+const Team = ({ name, size = 20 }: { name: string; size?: number }) => <span className="inline-flex items-center gap-1.5"><TeamCrest team={name} size={Math.round(size * 1.15)} />{name}</span>;
 
 export default function Champions() {
   const { data } = useTournaments();
@@ -42,7 +43,7 @@ export default function Champions() {
                 <div className="flex h-44 w-32 shrink-0 items-center justify-center rounded-2xl bg-white/95 p-2 shadow-xl"><img src={`/trophies/${g.trophy}.webp`} alt={`${g.label} trophy`} className="max-h-full max-w-full object-contain" loading="lazy" /></div>
                 <div className="min-w-0">
                   <div className="text-[11px] font-bold uppercase tracking-[0.2em]" style={{ color: "var(--c-muted)" }}>{g.label}</div>
-                  <div className="mt-2 flex items-center gap-2 font-display text-2xl font-extrabold uppercase leading-tight"><CountryFlag country={g.current.champion!} size={30} />{g.current.champion}</div>
+                  <div className="mt-2 flex items-center gap-2 font-display text-2xl font-extrabold uppercase leading-tight"><TeamCrest team={g.current.champion!} size={38} />{g.current.champion}</div>
                   <div className="mt-1 text-sm" style={{ color: "var(--c-muted)" }}>Champion {label(g.current)}{g.current.runnerUp && <> · beat <b>{g.current.runnerUp}</b></>}</div>
                   <Link to={`/tournament/${g.current.slug}`} className="btn mt-3 !py-1 text-xs">See the edition</Link>
                 </div>
