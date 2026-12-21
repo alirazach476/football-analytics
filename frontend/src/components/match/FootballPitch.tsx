@@ -50,7 +50,7 @@ export function FootballPitch({ children, lines = 5 }: { children?: ReactNode; l
   );
 }
 
-function Avatar({ kit, gk }: { kit: string; gk: boolean }) {
+export function Avatar({ kit, gk }: { kit: string; gk: boolean }) {
   const shirt = gk ? "#16a34a" : kit;
   return (
     <svg viewBox="0 0 60 64" className="h-full w-full" aria-hidden>

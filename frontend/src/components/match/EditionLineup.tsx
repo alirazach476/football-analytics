@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import CountryFlag from "../CountryFlag";
 import { teamPalette } from "../../data/teamColors";
 import { FAMILY, LINEUP, LineSpec } from "../../data/broadcast";
-import { Layout, Manager, Player, info, teamLabels } from "./FootballPitch";
+import { Avatar, Layout, Manager, Player, info, teamLabels } from "./FootballPitch";
 
 const lum = (hex: string) => { const h = hex.replace("#", ""); if (h.length < 6) return 0.5; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 
@@ -23,14 +23,23 @@ const PlayerLink = ({ p, children, className = "" }: { p: Player; children: Reac
 function Marker({ p, spec, kit, lab }: { p: Player; spec: LineSpec; kit: string; lab: (p: Player) => string }) {
   const gk = info(p)?.[1] === "GK"; const n = p.jersey_number ?? "–"; const name = lab(p); const showName = spec.names !== false;
   const label = showName && (
-    <span className={`mt-1 block whitespace-nowrap text-center text-[10px] font-extrabold uppercase leading-none tracking-wide sm:text-[12px] ${spec.nameBg && spec.nameBg !== "transparent" ? "px-1.5 py-[3px]" : ""}`}
+    <span className={`mt-1.5 block whitespace-nowrap text-center text-[10px] font-extrabold uppercase leading-none tracking-wide sm:text-[12px] ${spec.nameBg && spec.nameBg !== "transparent" ? "px-1.5 py-[3px]" : ""}`}
       style={{ background: spec.nameBg && spec.nameBg !== "transparent" ? spec.nameBg : undefined, color: spec.nameInk ?? spec.ink, borderRadius: 3, textShadow: spec.nameBg && spec.nameBg !== "transparent" ? undefined : "0 1px 5px rgba(0,0,0,.75)", boxShadow: spec.nameBg && spec.nameBg !== "transparent" ? "0 2px 5px rgba(0,0,0,.3)" : undefined }}>{name}</span>);
-  let body: ReactNode;
-  if (spec.marker === "shirt") body = <span className="flex flex-col items-center"><span className="h-9 w-9 sm:h-11 sm:w-11"><Shirt color={kit} num={n} gk={gk} /></span>{label}</span>;
-  else if (spec.marker === "token") body = <span className="flex flex-col items-center"><span className="grid h-6 w-10 place-items-center rounded-[50%] text-[11px] font-extrabold" style={{ background: "linear-gradient(180deg,#ffe27a,#d99a0b)", color: spec.num, boxShadow: "0 3px 6px rgba(0,0,0,.5)" }}>{n}</span>{label}</span>;
-  else if (spec.marker === "disc" || spec.marker === "number") body = <span className="flex flex-col items-center"><span className="grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9" style={{ background: gk ? "linear-gradient(180deg,#ffe46b,#e0b40e)" : "linear-gradient(180deg,#fff,#cfd6e2)", color: "#1a1a1a", boxShadow: "0 3px 7px rgba(0,0,0,.45)" }}>{n}</span>{label}</span>;
-  else if (spec.marker === "plate") body = <span className="flex items-stretch overflow-hidden whitespace-nowrap text-[10px] font-extrabold uppercase sm:text-[12px]" style={{ borderRadius: 4, boxShadow: "0 3px 8px rgba(0,0,0,.4)" }}><span className="grid min-w-[1.7rem] place-items-center px-1" style={{ background: "#111", color: spec.num }}>{n}</span><span className="px-2 py-1" style={{ background: spec.nameBg ?? "#fff", color: spec.nameInk ?? "#111" }}>{name}</span></span>;
-  else body = <span className="block text-center leading-none" style={{ textShadow: "0 2px 6px rgba(0,0,0,.4)" }}><span className="block text-xl font-extrabold sm:text-2xl" style={{ color: spec.num }}>{n}</span><span className="mt-0.5 block whitespace-nowrap text-[11px] font-extrabold uppercase sm:text-sm">{name}</span></span>;
+  // number badge in the edition's style, pinned to the placeholder picture
+  const badge = spec.marker === "shirt" ? <span className="block h-6 w-6 sm:h-7 sm:w-7"><Shirt color={kit} num={n} gk={gk} /></span>
+    : spec.marker === "token" ? <span className="grid h-5 w-8 place-items-center rounded-[50%] text-[10px] font-extrabold" style={{ background: "linear-gradient(180deg,#ffe27a,#d99a0b)", color: spec.num, boxShadow: "0 2px 4px rgba(0,0,0,.5)" }}>{n}</span>
+    : spec.marker === "plate" ? <span className="grid h-5 min-w-[1.4rem] place-items-center rounded-[3px] px-1 text-[10px] font-extrabold" style={{ background: "#111", color: spec.num, boxShadow: "0 2px 4px rgba(0,0,0,.45)" }}>{n}</span>
+    : spec.marker === "text" ? <span className="text-base font-extrabold leading-none sm:text-lg" style={{ color: spec.num, textShadow: "0 2px 5px rgba(0,0,0,.6)" }}>{n}</span>
+    : <span className="grid h-6 w-6 place-items-center rounded-full text-[11px] font-extrabold" style={{ background: gk ? "linear-gradient(180deg,#ffe46b,#e0b40e)" : "linear-gradient(180deg,#fff,#cfd6e2)", color: "#1a1a1a", boxShadow: "0 2px 5px rgba(0,0,0,.45)" }}>{n}</span>;
+  const ring = spec.marker === "token" ? "#e8b52a" : spec.num === "#fff" || spec.num === "#222" || spec.num === "#1b2230" ? "rgba(255,255,255,.9)" : spec.num;
+  const body = (
+    <span className="flex flex-col items-center">
+      <span className="relative">
+        <span className="block h-11 w-11 overflow-hidden rounded-full sm:h-14 sm:w-14" style={{ border: `2px solid ${ring}`, boxShadow: "0 4px 10px rgba(0,0,0,.45)", background: "#f8fafc" }}><Avatar kit={kit} gk={gk} /></span>
+        <span className="absolute -bottom-1 -right-3">{badge}</span>
+      </span>
+      {label}
+    </span>);
   return <PlayerLink p={p} className="inline-block">{body}</PlayerLink>;
 }
 
@@ -71,7 +80,7 @@ export default function EditionLineup({ team, layout, manager, themeKey }: { tea
   );
 
   const pitch = (
-    <div className="relative h-[360px] sm:h-[420px]" style={{ background: spec.pitch === "transparent" ? undefined : spec.pitch, borderRadius: r, transform: spec.tilt ? "perspective(1100px) rotateX(9deg)" : undefined, transformOrigin: "50% 100%", boxShadow: spec.pitch === "transparent" ? undefined : "inset 0 0 40px rgba(0,0,0,.25)" }}>
+    <div className="relative h-[420px] sm:h-[500px]" style={{ background: spec.pitch === "transparent" ? undefined : spec.pitch, borderRadius: r, transform: spec.tilt ? "perspective(1100px) rotateX(9deg)" : undefined, transformOrigin: "50% 100%", boxShadow: spec.pitch === "transparent" ? undefined : "inset 0 0 40px rgba(0,0,0,.25)" }}>
       {spec.pitchLines !== false && spec.lines !== "transparent" && <PitchLines color={spec.lines} />}
       <div className="absolute inset-0 flex flex-col justify-between px-2 py-4 sm:px-6">
         {lines.map(({ l, ps }) => <div key={l} className="flex items-start justify-evenly gap-1">{ps.map((p) => <Marker key={p.player} p={p} spec={spec} kit={c1} lab={lab} />)}</div>)}
