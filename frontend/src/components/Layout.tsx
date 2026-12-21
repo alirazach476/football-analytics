@@ -39,6 +39,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
       </NavLink>
       <Heading>Match center</Heading>
       <NavItem to="/fixtures" icon={<CalendarDays size={17} />}>Fixtures &amp; results</NavItem>
+      <NavItem to="/champions" icon={<Trophy size={17} />}>Champions &amp; trophies</NavItem>
       <Heading>Tournaments</Heading>
       {COMPS.map(([id, label, flag]) => {
         const list = eds.filter((e) => e.competition === id); const isOpen = open === id;
