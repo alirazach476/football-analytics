@@ -1,6 +1,6 @@
 # Source coverage audit
 
-Generated 2026-11-22T13:11:40+00:00. Rows: 124.
+Generated 2026-12-21T22:38:20+00:00. Rows: 124.
 
 Expected counts are registry seeds (unverified against official sources) and exclude qualifying.
 

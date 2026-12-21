@@ -15,7 +15,7 @@ from .wikipedia_matches import strip_markup
 TABLE = re.compile(r'\{\|[^\n]*font-size[^\n]*\n(.*?)\n\|\}', re.S)
 LINEUP = re.compile(r"\|\s*GK\s*\|\|")
 SENT_OFF = re.compile(r"\{\{\s*sent\s?off\s*\|\s*(\d)\s*\|\s*(\d{1,3})(?:\s*\+\s*(\d{1,2}))?(?:\s*\|\s*(\d{1,3})(?:\s*\+\s*(\d{1,2}))?)?\s*\}\}", re.I)
-ROW_SPLIT = re.compile(r"\n\|-[ \t]*")
+ROW_SPLIT = re.compile(r"\n\|-[^\n]*")   # the whole separator line, incl. stray text such as "|-v"
 TPL = re.compile(r"\{\{\s*(yel|red|suboff|subon)\s*\|\s*(\d{1,3})(?:\s*\+\s*(\d{1,2}))?\s*(?:\|[^{}]*)?\}\}", re.I)
 CAPTAIN = re.compile(r"\(\s*\[\[Captain[^\]]*\]\]\s*\)|\(\s*c\s*\)", re.I)
 
@@ -33,7 +33,7 @@ def parse_team_table(body: str) -> dict:
         if not row or row.startswith("!"):
             continue
         low = row.lower()
-        if "'''substitut" in low:
+        if "'''substitu" in low:   # also matches the misspelling "Substituitions" on some pages
             mode = "subs"
             continue
         if "'''manager" in low or "'''coach" in low or "'''head coach" in low:
@@ -79,7 +79,7 @@ def parse_team_table(body: str) -> dict:
         on = next(((a, b) for k, a, b in ev if k == "subon"), None)
         off = next(((a, b) for k, a, b in ev if k == "suboff"), None)
         players.append(dict(position=pos, number=int(num) if num else None, name=_name(cells[2]),
-                            captain=bool(CAPTAIN.search(cells[2])), starter=(mode == "starters"),
+                            captain=bool(CAPTAIN.search(cells[2])), starter=(mode == "starters" and on is None),   # a player brought on was not a starter
                             on=on, off=off, cards=cards))
     return dict(players=players, manager=manager)
 

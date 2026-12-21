@@ -19,7 +19,7 @@
   "no_unique_goal": 464
  },
  "events": 1034175,
- "lineups": 37096,
+ "lineups": 37097,
  "squads": 12433,
  "awards": 440,
  "shootouts": {
@@ -33,13 +33,13 @@
   "no_squad_for_edition": 2060
  },
  "lineup_links": {
-  "rows_considered": 13271,
-  "linked": 12729,
+  "rows_considered": 13272,
+  "linked": 12730,
   "ambiguous": 4,
   "no_squad_for_edition": 493
  },
  "minutes": {
-  "minutes_derived_rows": 13262
+  "minutes_derived_rows": 13263
  },
  "ucl_rows": 0
 }

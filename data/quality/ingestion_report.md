@@ -1,4 +1,4 @@
-# Ingestion data-quality report (20261122T131844Z)
+# Ingestion data-quality report (20261221T224516Z)
 
 Matches: 1946  | source records: 1228
 

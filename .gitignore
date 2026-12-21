@@ -25,3 +25,6 @@ dbt/logs/
 dbt/dbt_packages/
 serve_public.log
 .env.local
+
+# local backups taken before a rebuild
+data/archive/pre_rebuild_*/

@@ -213,3 +213,33 @@
 2026-11-22 18:18:27,883 INFO stage 'unify providers' done in 191.1s
 2026-11-22 18:18:44,195 INFO stage 'squads (Wikipedia) + player linking' done in 16.3s
 2026-11-22 18:18:44,722 INFO stage 'quality' done in 0.5s
+2026-12-22 03:38:20,257 INFO stage 'audit' done in 200.9s
+2026-12-22 03:38:20,294 INFO WC-1998: 64 matches from 1998/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,296 INFO WC-2002: 64 matches from 2002/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,297 INFO WC-2006: 64 matches from 2006/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,299 INFO WC-2010: 64 matches from 2010/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,301 INFO WC-2014: 64 matches from 2014/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,303 INFO WC-2018: 64 matches from 2018/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,306 INFO WC-2022: 64 matches from 2022/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,310 INFO WC-2026: 104 matches from 2026/worldcup.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,312 INFO EURO-2000: 31 matches from 2000--belgium-netherlands/euro.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,313 INFO EURO-2004: 31 matches from 2004--portugal/euro.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,314 INFO EURO-2008: 31 matches from 2008--austria-switzerland/euro.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,315 INFO EURO-2012: 31 matches from 2012--poland-ukraine/euro.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,317 INFO EURO-2016: 51 matches from 2016--france/euro.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,319 INFO EURO-2020: 51 matches from 2020/euro.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,321 INFO EURO-2024: 51 matches from 2024/euro.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,322 INFO EURO-2028: 51 matches from 2028/euro.json (0 unparsed candidate lines)
+2026-12-22 03:38:20,323 INFO COPA-2011: 26 matches from 2011--argentina/copa.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,324 INFO COPA-2021: 28 matches from 2021--brazil/copa.txt (0 unparsed candidate lines)
+2026-12-22 03:38:20,326 INFO COPA-2024: 32 matches from 2024--usa/copa.txt (0 unparsed candidate lines)
+2026-12-22 03:38:21,012 INFO stage 'matches' done in 0.8s
+2026-12-22 03:38:21,482 INFO stage 'martj42 matches + cross-check' done in 0.5s
+2026-12-22 03:38:44,650 WARNING skipping 2027 UEFA Nations League Final: missingtitle
+2026-12-22 03:38:44,668 INFO stage 'wikipedia pages (API, cached)' done in 23.2s
+2026-12-22 03:38:45,384 INFO stage 'teams' done in 0.7s
+2026-12-22 03:39:34,816 INFO stage 'wikipedia: enrich + goals' done in 49.4s
+2026-12-22 03:39:45,124 INFO stage 'statsbomb events/lineups/players' done in 10.3s
+2026-12-22 03:39:50,379 INFO stage 'stats' done in 5.3s
+2026-12-22 03:39:50,847 INFO stage 'openfootball goal events' done in 0.5s
+2026-12-22 03:39:54,093 INFO stage 'wyscout (Euro 2016 events)' done in 3.2s
