@@ -35,7 +35,8 @@ export default function CompetitionHub() {
         {id === "WC" && (() => { const t = THEMES["wc-2030"]; return (
           <motion.div key="wc-2030" initial={{ opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }}>
             <Link to="/wc-2030" className="group relative block overflow-hidden transition hover:-translate-y-1" style={{ background: `linear-gradient(135deg, ${t.heroFrom}, ${t.heroTo})`, borderRadius: "var(--r)", minHeight: 230, color: "#1f1304", boxShadow: `0 26px 50px -30px ${t.primary}, 0 0 0 1px rgba(0,0,0,.12)` }}>
-              <div className={`pattern-${t.pattern} absolute inset-0 opacity-40`} />
+              {t.banner && <img src={t.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-45 transition duration-700 group-hover:scale-110" />}
+              <div className="absolute inset-0" style={{ background: "linear-gradient(180deg, rgba(255,248,236,.35), rgba(255,244,228,.92))" }} />
               <div className="ghost-text absolute -right-2 top-1 text-[5.5rem]" style={{ WebkitTextStroke: "2px rgba(0,0,0,.15)" }} aria-hidden>2030</div>
               <div className="relative flex min-h-[230px] flex-col justify-end p-5">
                 <img src={t.logo} alt="FIFA World Cup 2030 logo" className="absolute left-5 top-5 h-20 w-20 rounded-2xl bg-white/95 object-contain p-1.5 transition group-hover:-rotate-3 group-hover:scale-110" />

@@ -1,7 +1,7 @@
 {
  "wc-2002": {
   "logo": "/logos/wc-2002.png",
-  "banner": "/logos/wc-2002-banner.webp",
+  "banner": "/logos/wc-2002-bg26.webp",
   "palette": [
    "#ccaa33",
    "#dd1d25",
@@ -21,7 +21,7 @@
  },
  "wc-2006": {
   "logo": "/logos/wc-2006.png",
-  "banner": "/logos/wc-2006-banner.webp",
+  "banner": "/logos/wc-2006-bg26.webp",
   "palette": [
    "#20964d",
    "#68a851",
@@ -41,7 +41,7 @@
  },
  "wc-2010": {
   "logo": "/logos/wc-2010.png",
-  "banner": "/logos/wc-2010-banner.webp",
+  "banner": "/logos/wc-2010-bg26.webp",
   "palette": [
    "#074a96",
    "#4d97cc",
@@ -61,7 +61,7 @@
  },
  "wc-2014": {
   "logo": "/logos/wc-2014.png",
-  "banner": "/logos/wc-2014-banner.webp",
+  "banner": "/logos/wc-2014-bg26.webp",
   "palette": [
    "#367021",
    "#518d2b",
@@ -81,7 +81,7 @@
  },
  "wc-2018": {
   "logo": "/logos/wc-2018.png",
-  "banner": "/logos/wc-2018-banner.webp",
+  "banner": "/logos/wc-2018-bg26.webp",
   "palette": [
    "#d30b13",
    "#e5c48b",
@@ -101,7 +101,7 @@
  },
  "wc-2022": {
   "logo": "/logos/wc-2022.png",
-  "banner": "/logos/wc-2022-banner.webp",
+  "banner": "/logos/wc-2022-bg26.webp",
   "palette": [
    "#9a1032",
    "#a01134",
@@ -121,7 +121,7 @@
  },
  "wc-2026": {
   "logo": "/logos/wc-2026.png",
-  "banner": "/logos/wc-2026-banner.webp",
+  "banner": "/logos/wc-2026-bg26.webp",
   "palette": [
    "#bf9951",
    "#a17a3b",
@@ -141,7 +141,7 @@
  },
  "euro-2000": {
   "logo": "/logos/euro-2000.png",
-  "banner": "/logos/euro-2000-banner.webp",
+  "banner": "/logos/euro-2000-bg26.webp",
   "palette": [
    "#047dc4",
    "#80a2c9",
@@ -161,7 +161,7 @@
  },
  "euro-2004": {
   "logo": "/logos/euro-2004.png",
-  "banner": "/logos/euro-2004-banner.webp",
+  "banner": "/logos/euro-2004-bg26.webp",
   "palette": [
    "#f37121",
    "#f36c19",
@@ -181,7 +181,7 @@
  },
  "euro-2008": {
   "logo": "/logos/euro-2008.png",
-  "banner": "/logos/euro-2008-banner.webp",
+  "banner": "/logos/euro-2008-bg26.webp",
   "palette": [
    "#ee0c0d",
    "#e06869",
@@ -201,7 +201,7 @@
  },
  "euro-2012": {
   "logo": "/logos/euro-2012.png",
-  "banner": "/logos/euro-2012-banner.webp",
+  "banner": "/logos/euro-2012-bg26.webp",
   "palette": [
    "#de9d20",
    "#bd2e25",
@@ -221,7 +221,7 @@
  },
  "euro-2016": {
   "logo": "/logos/euro-2016.png",
-  "banner": "/logos/euro-2016-banner.webp",
+  "banner": "/logos/euro-2016-bg26.webp",
   "palette": [
    "#042d60",
    "#d72026",
@@ -241,7 +241,7 @@
  },
  "euro-2020": {
   "logo": "/logos/euro-2020.png",
-  "banner": "/logos/euro-2020-banner.webp",
+  "banner": "/logos/euro-2020-bg26.webp",
   "palette": [
    "#088198",
    "#24b1ce",
@@ -261,7 +261,7 @@
  },
  "euro-2024": {
   "logo": "/logos/euro-2024.png",
-  "banner": "/logos/euro-2024-banner.webp",
+  "banner": "/logos/euro-2024-bg26.webp",
   "palette": [
    "#08519e",
    "#db191b",
@@ -281,7 +281,7 @@
  },
  "euro-2028": {
   "logo": "/logos/euro-2028.png",
-  "banner": "/logos/euro-2028-banner.webp",
+  "banner": "/logos/euro-2028-bg26.webp",
   "palette": [
    "#2201a0",
    "#01c879",
@@ -301,7 +301,7 @@
  },
  "copa-2001": {
   "logo": "/logos/copa-2001.png",
-  "banner": "/logos/copa-2001-banner.webp",
+  "banner": "/logos/copa-2001-bg26.webp",
   "palette": [
    "#433c80",
    "#e32219",
@@ -321,7 +321,7 @@
  },
  "copa-2004": {
   "logo": "/logos/copa-2004.png",
-  "banner": "/logos/copa-2004-banner.webp",
+  "banner": "/logos/copa-2004-bg26.webp",
   "palette": [
    "#e2001a",
    "#0074b6",
@@ -341,7 +341,7 @@
  },
  "copa-2007": {
   "logo": "/logos/copa-2007.png",
-  "banner": "/logos/copa-2007-banner.webp",
+  "banner": "/logos/copa-2007-bg26.webp",
   "palette": [
    "#d11f26",
    "#035299",
@@ -361,7 +361,7 @@
  },
  "copa-2011": {
   "logo": "/logos/copa-2011.png",
-  "banner": "/logos/copa-2011-banner.webp",
+  "banner": "/logos/copa-2011-bg26.webp",
   "palette": [
    "#049bcd",
    "#0673a9",
@@ -381,7 +381,7 @@
  },
  "copa-2015": {
   "logo": "/logos/copa-2015.png",
-  "banner": "/logos/copa-2015-banner.webp",
+  "banner": "/logos/copa-2015-bg26.webp",
   "palette": [
    "#043675",
    "#ba1d22",
@@ -401,7 +401,7 @@
  },
  "copa-2016": {
   "logo": "/logos/copa-2016.png",
-  "banner": "/logos/copa-2016-banner.webp",
+  "banner": "/logos/copa-2016-bg26.webp",
   "palette": [
    "#d2a532",
    "#aa7f2e",
@@ -421,7 +421,7 @@
  },
  "copa-2019": {
   "logo": "/logos/copa-2019.png",
-  "banner": "/logos/copa-2019-banner.webp",
+  "banner": "/logos/copa-2019-bg26.webp",
   "palette": [
    "#022a7b",
    "#699508",
@@ -441,7 +441,7 @@
  },
  "copa-2021": {
   "logo": "/logos/copa-2021.png",
-  "banner": "/logos/copa-2021-banner.webp",
+  "banner": "/logos/copa-2021-bg26.webp",
   "palette": [
    "#003384",
    "#95c6e6",
@@ -461,7 +461,7 @@
  },
  "copa-2024": {
   "logo": "/logos/copa-2024.png",
-  "banner": "/logos/copa-2024-banner.webp",
+  "banner": "/logos/copa-2024-bg26.webp",
   "palette": [
    "#0163e2",
    "#002d82",
@@ -481,7 +481,7 @@
  },
  "copa-2028": {
   "logo": "/logos/copa-2028.png",
-  "banner": "/logos/copa-2028-banner.webp",
+  "banner": "/logos/copa-2028-bg26.webp",
   "palette": [
    "#092e85",
    "#d62c20",
@@ -501,7 +501,7 @@
  },
  "unl": {
   "logo": "/logos/unl.png",
-  "banner": "/logos/unl-banner.webp",
+  "banner": "/logos/unl-bg26.webp",
   "palette": [
    "#384f67",
    "#ce3327",
@@ -521,7 +521,7 @@
  },
  "wc-2030": {
   "logo": "/logos/wc-2030.png",
-  "banner": "/logos/wc-2030-banner.webp",
+  "banner": "/logos/wc-2030-bg26.webp",
   "palette": [
    "#e20814",
    "#08a74d",
@@ -541,14 +541,14 @@
  },
  "wc-1998": {
   "logo": "/logos/wc-1998.png",
-  "banner": "/logos/wc-1998-banner.webp"
+  "banner": "/logos/wc-1998-bg26.webp"
  },
  "fin-2022": {
   "logo": "/logos/fin-2022.png",
-  "banner": "/logos/fin-2022-banner.webp"
+  "banner": "/logos/fin-2022-bg26.webp"
  },
  "fin-2026": {
   "logo": "/logos/fin-2026.png",
-  "banner": "/logos/fin-2026-banner.webp"
+  "banner": "/logos/fin-2026-bg26.webp"
  }
 }

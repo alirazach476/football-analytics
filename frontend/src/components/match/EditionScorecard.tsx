@@ -3,7 +3,7 @@ import { motion } from "framer-motion";
 import CountryFlag from "../CountryFlag";
 import PlayerLink from "../PlayerLink";
 import { FAMILY, FlagShape, SCORE, ScoreSpec } from "../../data/broadcast";
-import { isPlaceholder } from "../../data/countries";
+import { flagCode, isPlaceholder } from "../../data/countries";
 import { MatchRow, fmtMinute, statusOf } from "./matchUtils";
 import type { TimelineEvt } from "./MatchScoreboard";
 import { shortLabel } from "./FootballPitch";
@@ -21,14 +21,19 @@ function goalsOf(events: TimelineEvt[], side: "home" | "away", group: boolean): 
   return out;
 }
 
+/** Flag inside the edition's frame shape. The flag image FILLS the frame (cover, centred), so every flag sits exactly centred whatever its proportions. */
 function ShapedFlag({ team, shape, ring }: { team: string; shape: FlagShape; ring?: string }) {
+  const code = flagCode(team);
   const edge = ring ? `0 0 0 3px ${ring}, 0 6px 16px rgba(0,0,0,.35)` : "0 4px 12px rgba(0,0,0,.35)";
-  const inner = (w: number) => <CountryFlag country={team} size={w} className="!rounded-none !shadow-none" />;
-  if (shape === "rect") return <span className="inline-block overflow-hidden rounded-[3px]" style={{ boxShadow: edge }}><CountryFlag country={team} size={56} className="!rounded-none !shadow-none" /></span>;
-  if (shape === "round") return <span className="grid h-12 w-12 shrink-0 place-items-center overflow-hidden rounded-full" style={{ boxShadow: edge }}>{inner(64)}</span>;
-  if (shape === "oval") return <span className="grid h-10 w-16 shrink-0 place-items-center overflow-hidden rounded-[50%]" style={{ boxShadow: edge }}>{inner(66)}</span>;
-  if (shape === "wing") return <span className="grid h-12 w-[4.4rem] shrink-0 place-items-center overflow-hidden" style={{ clipPath: "polygon(9% 0,100% 0,91% 100%,0 100%)", filter: "drop-shadow(0 4px 8px rgba(0,0,0,.35))" }}>{inner(70)}</span>;
-  return <span className="grid h-11 w-11 shrink-0 rotate-45 place-items-center overflow-hidden" style={{ boxShadow: edge }}><span className="-rotate-45">{inner(58)}</span></span>;
+  const fill = (extra?: CSSProperties) => code
+    ? <span role="img" aria-label={`${team} flag`} title={team} className={`fi fi-${code} !absolute inset-0 !h-full !w-full`} style={{ backgroundSize: "cover", backgroundPosition: "center", lineHeight: 0, ...extra }} />
+    : <span className="absolute inset-0 grid place-items-center" style={extra}><CountryFlag country={team} size={40} /></span>;
+  const box = "relative inline-block shrink-0 overflow-hidden align-middle";
+  if (shape === "rect") return <span className={`${box} h-[42px] w-14 rounded-[3px]`} style={{ boxShadow: edge }}>{fill()}</span>;
+  if (shape === "round") return <span className={`${box} h-12 w-12 rounded-full`} style={{ boxShadow: edge }}>{fill()}</span>;
+  if (shape === "oval") return <span className={`${box} h-10 w-16 rounded-[50%]`} style={{ boxShadow: edge }}>{fill()}</span>;
+  if (shape === "wing") return <span className={`${box} h-12 w-[4.4rem]`} style={{ clipPath: "polygon(9% 0,100% 0,91% 100%,0 100%)", filter: "drop-shadow(0 4px 8px rgba(0,0,0,.35))" }}>{fill()}</span>;
+  return <span className={`${box} m-1.5 h-10 w-10 rotate-45`} style={{ boxShadow: edge }}>{fill({ transform: "rotate(-45deg) scale(1.45)" })}</span>;
 }
 
 function Goals({ list, align, spec, color }: { list: Goal[]; align: "left" | "right"; spec: ScoreSpec; color?: string }) {
@@ -68,7 +73,7 @@ export default function EditionScorecard({ match: m, events, themeKey }: { match
         <div className="min-w-0 text-[0.8rem] sm:text-sm" style={{ color: "#fff" }}><Goals list={list} align={align} spec={spec} /></div>
       </div>);
     return (
-      <div className="relative mx-auto w-full max-w-[860px]" style={font}>
+      <div className="relative mx-auto w-full max-w-[860px]" style={font} aria-label="Scorecard">
         <div className="absolute -top-3 left-4 z-10 rounded-lg px-4 py-1 text-sm font-extrabold uppercase" style={{ background: spec.status.bg, color: spec.status.ink }}>{st}</div>
         <div className="p-[10px] pb-11" style={{ borderRadius: 46, background: "linear-gradient(90deg,#9a7bf0 0 28%,#19b45a 28% 68%,#2a62f0 68%) top / 100% 50% no-repeat, linear-gradient(90deg,#f4420d 0 34%,#9be01a 34% 64%,#2a62f0 64%) bottom / 100% 50% no-repeat" }}>
           <div className="px-5 sm:px-8" style={{ background: spec.bar, color: spec.ink, borderRadius: spec.radius }}>

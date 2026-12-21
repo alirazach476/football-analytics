@@ -7,6 +7,7 @@ import io
 import json
 import re
 import traceback
+from pathlib import Path
 
 import pandas as pd
 from fastapi import Body, FastAPI, HTTPException, Query
@@ -256,13 +257,35 @@ def ml_meta_info():
 
 _POS = {"Goalkeeper": "GK", "Defender": "DF", "Center Back": "DF", "Left Center Back": "DF", "Right Center Back": "DF", "Left Back": "DF", "Right Back": "DF", "Left Wing Back": "DF", "Right Wing Back": "DF",
         "Midfielder": "MF", "Center Midfield": "MF", "Defensive Midfield": "MF", "Attacking Midfield": "MF", "Left Midfield": "MF", "Right Midfield": "MF", "Left Center Midfield": "MF", "Right Center Midfield": "MF",
-        "Forward": "FW", "Center Forward": "FW", "Left Wing": "FW", "Right Wing": "FW", "Striker": "FW", "Second Striker": "FW"}
+        "Forward": "FW", "Center Forward": "FW", "Left Wing": "FW", "Right Wing": "FW", "Striker": "FW", "Second Striker": "FW",
+        "Left Defensive Midfield": "MF", "Right Defensive Midfield": "MF", "Center Defensive Midfield": "MF", "Center Attacking Midfield": "MF", "Left Attacking Midfield": "MF",
+        "Right Attacking Midfield": "MF", "Secondary Striker": "FW", "Left Center Forward": "FW", "Right Center Forward": "FW"}
+
+
+_MATCH_POS: dict | None = None
+
+
+def _match_positions(match_id: str) -> dict:
+    """Position written in that match's Wikipedia line-up table (tools/build_match_positions.py), for players with no linked record."""
+    global _MATCH_POS
+    if _MATCH_POS is None:
+        f = Path(__file__).with_name("match_positions.json")
+        _MATCH_POS = json.loads(f.read_text(encoding="utf-8")) if f.exists() else {}
+    return _MATCH_POS.get(match_id, {})
 
 
 def _lineups(match_key: int) -> pd.DataFrame:
-    df = Q.q("""select t.team_name, a.player_key, coalesce(p.full_name, a.player_name_raw) player, p.display_name as short, a.jersey_number, a.is_starter, a.minutes_played, p.primary_position
-                from wh.fact_player_appearances a join wh.dim_team t using (team_key) left join wh.dim_player p using (player_key)
+    df = Q.q("""select t.team_name, a.player_key, coalesce(p.full_name, a.player_name_raw) player, p.display_name as short, a.jersey_number, a.is_starter, a.minutes_played, p.primary_position,
+                       a.player_name_raw, a.provider, m.match_id
+                from wh.fact_player_appearances a join wh.dim_team t using (team_key) join wh.fact_matches m using (match_key) left join wh.dim_player p using (player_key)
                 where a.match_key = %s order by t.team_name, a.is_starter desc nulls last, a.jersey_number""", (int(match_key),))
+    if len(df) and df.primary_position.isna().any():
+        pos = _match_positions(df.match_id.iloc[0])
+        fill = df.primary_position.isna() & df.provider.eq("wikipedia")
+        df.loc[fill, "primary_position"] = df.loc[fill, "player_name_raw"].map(pos)
+    wp = df.short.isna() & df.provider.eq("wikipedia")
+    df.loc[wp, "short"] = df.loc[wp, "player_name_raw"]      # Wikipedia's link text is the player's common name
+    df = df.drop(columns=["player_name_raw", "provider", "match_id"])
     df["line"] = df.primary_position.map(_POS)               # unknown positions stay empty: never guessed
     return df
 
