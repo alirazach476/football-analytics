@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { ArrowLeft } from "lucide-react";
 import { Table } from "../api";
 import { themeFor } from "../theme/editions";
+import { LINEUP } from "../data/broadcast";
 import { useThemeOverride } from "../theme/useTheme";
 import { Callout, Skeleton, Tabs } from "../components/ui";
 import ChartSection from "../components/ChartSection";
@@ -70,7 +71,7 @@ export function MatchCenterView({ matchKey, embedded = false }: { matchKey: stri
           <ChartSection spec={{ id: "match.shots_match", title: "Shot map", shared: ["match_key"] }} shared={{ match_key: m.match_key }} />
         </div>}
 
-        {cur === "Lineups" && <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+        {cur === "Lineups" && <div className={`grid gap-6 ${LINEUP[theme.key] ? "" : "lg:grid-cols-2"} [&>*]:min-w-0`}>
           <TeamLineup team={m.home_team_name} players={playersOf(d.lineups, m.home_team_name)} color={theme.primary} manager={d.managers.home} themeKey={theme.key} /><TeamLineup team={m.away_team_name} players={playersOf(d.lineups, m.away_team_name)} color={theme.secondary} manager={d.managers.away} themeKey={theme.key} />
           <p className="col-span-full text-xs" style={{ color: "var(--c-muted)" }}>{d.managers.home || d.managers.away ? "Managers come from StatsBomb match data or the Wikipedia match box; where only the tournament head coach is known it says so." : "No manager is recorded for this match in the sources."}</p>
         </div>}

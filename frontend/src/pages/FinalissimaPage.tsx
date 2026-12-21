@@ -6,6 +6,7 @@ import { motion } from "framer-motion";
 import { CalendarClock, ExternalLink, MapPin, Trophy, Users } from "lucide-react";
 import { Table } from "../api";
 import { themeFor } from "../theme/editions";
+import { LINEUP } from "../data/broadcast";
 import { Callout, Section, Skeleton, Tabs } from "../components/ui";
 import { BODY_OF } from "../components/Brand";
 import CountryFlag from "../components/CountryFlag";
@@ -36,6 +37,8 @@ export default function FinalissimaPage({ slug }: { slug: string }) {
     <div>
       <Link to="/competition/fin" className="mb-3 inline-block text-sm font-semibold" style={{ color: "var(--c-primary)" }}>← Finalissima</Link>
       <section className="hero mb-8 text-white" style={{ background: `linear-gradient(120deg, ${theme.heroFrom}, ${theme.heroTo})`, minHeight: 380, boxShadow: `0 40px 90px -45px ${theme.primary}` }}>
+        {theme.banner && <img src={theme.banner} alt="" className="absolute inset-0 -z-20 h-full w-full object-cover opacity-60" />}
+        <div className="absolute inset-0 -z-10" style={{ background: "linear-gradient(95deg, rgba(4,8,30,.9) 0%, rgba(4,8,30,.55) 50%, rgba(4,8,30,.2) 100%)" }} />
         <div className="pattern-rings absolute inset-0 -z-10 opacity-60" />
         <div className="absolute inset-0 -z-10" style={{ background: `radial-gradient(70% 90% at 12% 60%, color-mix(in srgb, ${theme.primary} 40%, transparent), transparent 70%)` }} />
         <div className="ghost-text absolute -bottom-4 right-4 -z-10 hidden text-[15vw] md:block" aria-hidden>{e.year}</div>
@@ -79,7 +82,7 @@ export default function FinalissimaPage({ slug }: { slug: string }) {
           <div>{e.timeline.length > 0 ? <MatchTimeline events={e.timeline.filter((x) => x.kind !== "Substitution")} match={m} /> : <Callout tone="info">No events: the match was not played.</Callout>}</div>
         </div>}
         {cur === "Statistics" && <StatisticsComparison stats={stats} home={m.home_team_name} away={m.away_team_name} />}
-        {cur === "Lineups" && <div className="grid gap-6 lg:grid-cols-2 [&>*]:min-w-0">
+        {cur === "Lineups" && <div className={`grid gap-6 ${LINEUP[theme.key] ? "" : "lg:grid-cols-2"} [&>*]:min-w-0`}>
           <TeamLineup team={m.home_team_name} players={e.lineups.filter((p) => p.team_name === m.home_team_name)} manager={e.managers.home} themeKey={theme.key} />
           <TeamLineup team={m.away_team_name} players={e.lineups.filter((p) => p.team_name === m.away_team_name)} manager={e.managers.away} themeKey={theme.key} /></div>}
         {cur === "Events" && <MatchTimeline events={e.timeline} match={m} />}

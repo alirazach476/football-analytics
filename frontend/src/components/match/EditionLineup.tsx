@@ -1,15 +1,14 @@
 import { CSSProperties, ReactNode } from "react";
 import { Link } from "react-router-dom";
 import CountryFlag from "../CountryFlag";
-import TeamCrest from "../TeamCrest";
 import { teamPalette } from "../../data/teamColors";
 import { FAMILY, LINEUP, LineSpec } from "../../data/broadcast";
-import { Layout, Manager, Player, info, tagName } from "./FootballPitch";
+import { Layout, Manager, Player, info, teamLabels } from "./FootballPitch";
 
-const lum = (hex: string) => { const h = hex.replace("#", ""); const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
+const lum = (hex: string) => { const h = hex.replace("#", ""); if (h.length < 6) return 0.5; const [r, g, b] = [0, 2, 4].map((i) => parseInt(h.slice(i, i + 2), 16) / 255); return 0.2126 * r + 0.7152 * g + 0.0722 * b; };
 
-function Shirt({ color, num, ink, gk }: { color: string; num: ReactNode; ink: string; gk: boolean }) {
-  const fill = gk ? "#f2d43b" : color; const txt = gk ? "#1a1a1a" : lum(color) > 0.55 ? "#111" : ink === "#111" ? "#fff" : "#fff";
+function Shirt({ color, num, gk }: { color: string; num: ReactNode; gk: boolean }) {
+  const fill = gk ? "#f2d43b" : color; const txt = gk || lum(color) > 0.55 ? "#111" : "#fff";
   return (
     <svg viewBox="0 0 44 44" className="h-full w-full drop-shadow-[0_3px_3px_rgba(0,0,0,.45)]" aria-hidden>
       <path d="M12 4 L5 9 L1 19 L8 22 L11 17 L11 40 L33 40 L33 17 L36 22 L43 19 L39 9 L32 4 Q22 11 12 4 Z" fill={fill} stroke="rgba(0,0,0,.25)" strokeWidth="1" />
@@ -18,64 +17,115 @@ function Shirt({ color, num, ink, gk }: { color: string; num: ReactNode; ink: st
   );
 }
 
-function Marker({ p, spec, kit }: { p: Player; spec: LineSpec; kit: string }) {
-  const gk = info(p)?.[1] === "GK"; const n = p.jersey_number ?? "–"; const name = tagName(p.player);
-  const label = <span className={`mt-0.5 block max-w-[110px] text-center text-[10px] font-bold leading-tight sm:text-xs ${spec.nameBg ? "px-1.5 py-0.5" : ""}`} style={{ background: spec.nameBg, color: spec.nameInk ?? spec.ink, borderRadius: 2, textShadow: spec.nameBg ? undefined : "0 1px 6px rgba(0,0,0,.7)" }}>{name}</span>;
+const PlayerLink = ({ p, children, className = "" }: { p: Player; children: ReactNode; className?: string }) =>
+  p.player_key ? <Link to={`/player/${p.player_key}`} title={p.player} className={`transition hover:-translate-y-0.5 ${className}`}>{children}</Link> : <span title={p.player} className={className}>{children}</span>;
+
+function Marker({ p, spec, kit, lab }: { p: Player; spec: LineSpec; kit: string; lab: (p: Player) => string }) {
+  const gk = info(p)?.[1] === "GK"; const n = p.jersey_number ?? "–"; const name = lab(p); const showName = spec.names !== false;
+  const label = showName && (
+    <span className={`mt-1 block whitespace-nowrap text-center text-[10px] font-extrabold uppercase leading-none tracking-wide sm:text-[12px] ${spec.nameBg && spec.nameBg !== "transparent" ? "px-1.5 py-[3px]" : ""}`}
+      style={{ background: spec.nameBg && spec.nameBg !== "transparent" ? spec.nameBg : undefined, color: spec.nameInk ?? spec.ink, borderRadius: 3, textShadow: spec.nameBg && spec.nameBg !== "transparent" ? undefined : "0 1px 5px rgba(0,0,0,.75)", boxShadow: spec.nameBg && spec.nameBg !== "transparent" ? "0 2px 5px rgba(0,0,0,.3)" : undefined }}>{name}</span>);
   let body: ReactNode;
-  if (spec.marker === "shirt") body = <div className="flex flex-col items-center"><div className="h-9 w-9 sm:h-11 sm:w-11"><Shirt color={kit} num={n} ink={spec.num} gk={gk} /></div>{label}</div>;
-  else if (spec.marker === "token") body = <div className="flex flex-col items-center"><span className="grid h-5 w-9 place-items-center rounded-[50%] text-[10px] font-extrabold" style={{ background: "linear-gradient(180deg,#ffe27a,#d99a0b)", color: spec.num, boxShadow: "0 3px 6px rgba(0,0,0,.5)" }}>{n}</span>{label}</div>;
-  else if (spec.marker === "disc") body = <div className="flex flex-col items-center"><span className="grid h-7 w-7 place-items-center rounded-full text-xs font-extrabold" style={{ background: "linear-gradient(180deg,#fff,#c9d2e0)", color: "#222", boxShadow: "0 2px 6px rgba(0,0,0,.4)" }}>{n}</span>{label}</div>;
-  else if (spec.marker === "plate") body = <div className="flex items-stretch overflow-hidden text-[10px] font-extrabold sm:text-xs" style={{ borderRadius: 3, boxShadow: "0 3px 8px rgba(0,0,0,.4)" }}><span className="grid min-w-[1.6rem] place-items-center px-1" style={{ background: "#111", color: spec.num }}>{n}</span><span className="px-1.5 py-1" style={{ background: spec.nameBg ?? "#fff", color: spec.nameInk ?? "#111" }}>{name}</span></div>;
-  else body = <div className="text-center leading-tight"><div className="text-lg font-extrabold sm:text-2xl" style={{ color: spec.num }}>{n}</div><div className="max-w-[110px] text-[11px] font-extrabold leading-tight sm:text-base">{name}</div></div>;
-  return p.player_key ? <Link to={`/player/${p.player_key}`} className="contents" aria-label={`Open ${p.player}`}><span className="inline-block transition hover:-translate-y-0.5">{body}</span></Link> : <span className="inline-block">{body}</span>;
+  if (spec.marker === "shirt") body = <span className="flex flex-col items-center"><span className="h-9 w-9 sm:h-11 sm:w-11"><Shirt color={kit} num={n} gk={gk} /></span>{label}</span>;
+  else if (spec.marker === "token") body = <span className="flex flex-col items-center"><span className="grid h-6 w-10 place-items-center rounded-[50%] text-[11px] font-extrabold" style={{ background: "linear-gradient(180deg,#ffe27a,#d99a0b)", color: spec.num, boxShadow: "0 3px 6px rgba(0,0,0,.5)" }}>{n}</span>{label}</span>;
+  else if (spec.marker === "disc" || spec.marker === "number") body = <span className="flex flex-col items-center"><span className="grid h-8 w-8 place-items-center rounded-full text-sm font-extrabold sm:h-9 sm:w-9" style={{ background: gk ? "linear-gradient(180deg,#ffe46b,#e0b40e)" : "linear-gradient(180deg,#fff,#cfd6e2)", color: "#1a1a1a", boxShadow: "0 3px 7px rgba(0,0,0,.45)" }}>{n}</span>{label}</span>;
+  else if (spec.marker === "plate") body = <span className="flex items-stretch overflow-hidden whitespace-nowrap text-[10px] font-extrabold uppercase sm:text-[12px]" style={{ borderRadius: 4, boxShadow: "0 3px 8px rgba(0,0,0,.4)" }}><span className="grid min-w-[1.7rem] place-items-center px-1" style={{ background: "#111", color: spec.num }}>{n}</span><span className="px-2 py-1" style={{ background: spec.nameBg ?? "#fff", color: spec.nameInk ?? "#111" }}>{name}</span></span>;
+  else body = <span className="block text-center leading-none" style={{ textShadow: "0 2px 6px rgba(0,0,0,.4)" }}><span className="block text-xl font-extrabold sm:text-2xl" style={{ color: spec.num }}>{n}</span><span className="mt-0.5 block whitespace-nowrap text-[11px] font-extrabold uppercase sm:text-sm">{name}</span></span>;
+  return <PlayerLink p={p} className="inline-block">{body}</PlayerLink>;
 }
 
-function PitchLines({ color, h }: { color: string; h: number }) {
+function PitchLines({ color }: { color: string }) {
   return (
-    <svg viewBox={`0 0 400 ${h}`} preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none" stroke={color} strokeWidth="2" opacity=".85" aria-hidden>
-      <rect x="10" y="10" width="380" height={h - 20} /><path d="M10 10 H390" /><path d="M150 10 a50 50 0 0 0 100 0" />
-      <rect x="110" y={h - 100} width="180" height="90" /><rect x="155" y={h - 50} width="90" height="40" /><path d={`M165 ${h - 100} a35 35 0 0 1 70 0`} />
+    <svg viewBox="0 0 600 340" preserveAspectRatio="none" className="absolute inset-0 h-full w-full" fill="none" stroke={color} strokeWidth="2" opacity=".55" aria-hidden>
+      <rect x="8" y="8" width="584" height="324" rx="2" /><path d="M240 8 a60 60 0 0 0 120 0" />
+      <rect x="170" y="252" width="260" height="80" /><rect x="235" y="300" width="130" height="32" /><path d="M255 252 a45 45 0 0 1 90 0" />
     </svg>
   );
 }
 
-/** The edition's TV line-up graphic: that edition's palette, header, marker style (shirts, gold tokens, plates, discs), substitutes panel and tilt. The XI is placed from recorded positions; the shape is derived from them, not from tracking data. */
+/** The edition's TV line-up board, one team per board in a wide 16:9-style frame: that edition's palette, header style, marker style
+ *  (shirts, gold tokens, plates, discs), substitutes panel and tilt. Names are the sourced short broadcast names. The XI is placed from
+ *  recorded positions; the shape is derived from them, not from tracking data. */
 export default function EditionLineup({ team, layout, manager, themeKey }: { team: string; layout: Layout; manager?: Manager; themeKey: string }) {
   const spec = LINEUP[themeKey]; const [c1] = teamPalette(team, ["#475569", "#94a3b8"]);
-  const { lines, bench, shape } = layout; const rows = lines.length; const H = Math.max(360, rows * 118 + 60);
+  const { lines, bench, shape, starters } = layout;
   const font: CSSProperties = { fontFamily: FAMILY[spec.family], fontStyle: spec.italic ? "italic" : "normal" };
-  const head = (
-    <div className="flex items-center gap-3 px-4 py-2" style={{ background: spec.head, color: spec.headInk, borderRadius: Math.min(spec.round, 28) }}>
-      <CountryFlag country={team} size={46} className="!rounded-[3px]" />
-      <span className="min-w-0 flex-1 truncate text-2xl font-extrabold uppercase leading-none sm:text-4xl">{team}</span>
-      {spec.title && <span className="hidden rounded px-2 py-0.5 text-[10px] font-extrabold tracking-[0.2em] sm:inline" style={{ background: "rgba(0,0,0,.25)", color: "#fff" }}>{spec.title}</span>}
-      {spec.formationAt === "head" && shape && <span className="text-sm font-extrabold tracking-widest sm:text-lg" style={{ color: spec.num === "#fff" ? undefined : spec.num }}>{shape}</span>}
-      <TeamCrest team={team} size={34} />
-    </div>);
+  const r = Math.min(spec.round, 18); const lab = teamLabels([...starters, ...bench]);
+
+  const tab = spec.tab && <span className="inline-block px-3 py-1 text-[11px] font-extrabold uppercase tracking-[0.22em]" style={{ background: spec.tabBg, color: spec.tabBg === "transparent" ? spec.headInk : "#fff", borderRadius: `${Math.min(r, 8)}px ${Math.min(r, 8)}px 0 0` }}>{spec.tab}</span>;
+  const formation = shape && <span className="shrink-0 text-base font-extrabold tracking-[0.2em] sm:text-xl">{shape}</span>;
+  const head = spec.head === "center" ? (
+    <div className="flex flex-col items-center gap-1 py-1 text-center" style={{ color: spec.headInk }}>
+      <div className="flex items-center gap-3"><CountryFlag country={team} size={44} className="!rounded-[4px] shadow-md" /><span className="text-3xl font-extrabold uppercase leading-none sm:text-5xl">{team}</span></div>
+      {shape && <span className="text-sm font-bold tracking-[0.35em] opacity-90 sm:text-base">{shape}</span>}
+    </div>
+  ) : (
+    <div>
+      {tab}
+      <div className="flex items-center gap-3 px-4 py-2.5" style={{ background: spec.headBg, color: spec.headInk, borderRadius: spec.tab ? `0 ${r}px ${r}px ${r}px` : r, boxShadow: "0 6px 16px -8px rgba(0,0,0,.5)" }}>
+        <CountryFlag country={team} size={42} className="!rounded-[4px] shadow" />
+        <span className="min-w-0 flex-1 truncate text-2xl font-extrabold uppercase leading-none sm:text-4xl">{team}</span>
+        {formation}
+      </div>
+    </div>
+  );
+
   const pitch = (
-    <div className="relative" style={{ background: spec.pitch === "transparent" ? undefined : spec.pitch, borderRadius: Math.min(spec.round, 18), minHeight: H, transform: spec.tilt ? "perspective(900px) rotateX(10deg)" : undefined, transformOrigin: "50% 100%" }}>
-      {spec.pitchLines !== false && <PitchLines color={spec.lines} h={H} />}
-      <div className="absolute inset-0 flex flex-col justify-between px-1.5 py-3 sm:px-3">
-        {lines.map(({ l, ps }) => <div key={l} className="flex items-start justify-around gap-1">{ps.map((p) => <Marker key={p.player} p={p} spec={spec} kit={c1} />)}</div>)}
+    <div className="relative h-[360px] sm:h-[420px]" style={{ background: spec.pitch === "transparent" ? undefined : spec.pitch, borderRadius: r, transform: spec.tilt ? "perspective(1100px) rotateX(9deg)" : undefined, transformOrigin: "50% 100%", boxShadow: spec.pitch === "transparent" ? undefined : "inset 0 0 40px rgba(0,0,0,.25)" }}>
+      {spec.pitchLines !== false && spec.lines !== "transparent" && <PitchLines color={spec.lines} />}
+      <div className="absolute inset-0 flex flex-col justify-between px-2 py-4 sm:px-6">
+        {lines.map(({ l, ps }) => <div key={l} className="flex items-start justify-evenly gap-1">{ps.map((p) => <Marker key={p.player} p={p} spec={spec} kit={c1} lab={lab} />)}</div>)}
       </div>
-    </div>);
-  const subs = bench.length > 0 && (
-    <aside className="min-w-0 px-3 py-2 text-xs sm:text-sm" style={{ background: spec.subsBg || undefined, color: spec.subsInk, borderRadius: Math.min(spec.round, 16) }}>
-      <h4 className="mb-1.5 text-[11px] font-extrabold uppercase tracking-[0.18em]" style={{ color: spec.subsHead }}>Substitutes</h4>
-      <ul className="space-y-0.5">{bench.map((p) => <li key={p.player} className="flex gap-2 uppercase"><span className="w-5 shrink-0 text-right opacity-80">{p.jersey_number ?? "–"}</span><span className="break-words font-semibold">{tagName(p.player)}</span></li>)}</ul>
-      {manager && <div className="mt-3"><div className="text-[10px] font-extrabold uppercase tracking-[0.18em]" style={{ color: spec.subsHead }}>Head coach</div><div className="font-semibold">{manager.name}</div></div>}
+    </div>
+  );
+
+  const row = (p: Player) => (
+    <li key={p.player} className="flex items-center gap-2 py-[3px] uppercase" style={{ borderBottom: "1px solid rgba(127,127,127,.18)" }}>
+      <span className="w-6 shrink-0 text-right font-extrabold tabular-nums" style={{ color: spec.panelHead }}>{p.jersey_number ?? "–"}</span>
+      <PlayerLink p={p} className="min-w-0 truncate font-bold">{lab(p)}</PlayerLink>
+    </li>);
+  const coach = manager && <div className="mt-3"><div className="text-[10px] font-extrabold uppercase tracking-[0.2em]" style={{ color: spec.panelHead }}>Head coach</div><div className="font-bold uppercase">{manager.name}</div></div>;
+  const panelStyle: CSSProperties = { background: spec.panelBg, color: spec.panelInk, borderRadius: r };
+  const heading = (t: string) => <h4 className="mb-1 text-[11px] font-extrabold uppercase tracking-[0.2em]" style={{ color: spec.panelHead }}>{t}</h4>;
+  const subsPanel = (
+    <aside className="min-w-0 px-3 py-3 text-xs sm:text-[13px]" style={panelStyle}>
+      {bench.length > 0 ? <>{heading("Substitutes")}<ul>{bench.map(row)}</ul></> : <p className="opacity-70">Substitutes not recorded.</p>}
+      {coach}
     </aside>);
-  return (
-    <div className="overflow-hidden p-3 sm:p-4" style={{ ...font, background: spec.frame, color: spec.ink, borderRadius: spec.round, boxShadow: "0 18px 50px -24px rgba(0,0,0,.7)" }} aria-label={`${team} line-up`}>
-      {head}
-      {spec.formationAt === "below" && shape && <div className="my-1 text-center text-lg font-bold tracking-[0.3em] opacity-90">{shape}</div>}
-      <div className={`mt-3 grid gap-3 ${spec.subs === "left" && subs ? "md:grid-cols-[minmax(130px,30%)_1fr]" : ""}`}>
-        {spec.subs === "left" && subs}
-        {pitch}
+  const listPanel = (
+    <aside className="min-w-0 px-3 py-3 text-xs sm:text-[13px]" style={panelStyle}>
+      {heading("Starting XI")}<ul>{[...lines].reverse().flatMap(({ ps }) => ps).map(row)}</ul>
+      {bench.length > 0 && <div className="mt-3">{heading("Substitutes")}<ul className="columns-2 gap-3">{bench.map(row)}</ul></div>}
+      {coach}
+    </aside>);
+
+  let body: ReactNode;
+  if (!layout.usePitch) body = (
+    <div className="px-4 py-3 text-sm" style={panelStyle}>
+      {heading("Starting XI")}<ul className="grid gap-x-6 sm:grid-cols-2">{[...starters].sort((a, b) => (a.jersey_number ?? 99) - (b.jersey_number ?? 99)).map(row)}</ul>
+      {bench.length > 0 && <div className="mt-3">{heading("Substitutes")}<ul className="grid gap-x-6 sm:grid-cols-3">{bench.map(row)}</ul></div>}
+      {coach}
+      <p className="mt-3 text-[11px] normal-case opacity-75">Positions are not recorded for every starter, so the XI is listed instead of placed on a pitch.</p>
+    </div>);
+  else if (spec.layout === "side") body = <div className="grid gap-3 md:grid-cols-[minmax(180px,27%)_1fr]">{subsPanel}{pitch}</div>;
+  else if (spec.layout === "side-right") body = <div className="grid gap-3 md:grid-cols-[1fr_minmax(180px,27%)]">{pitch}{subsPanel}</div>;
+  else if (spec.layout === "list") body = <div className="grid gap-3 md:grid-cols-[minmax(220px,36%)_1fr]">{listPanel}{pitch}</div>;
+  else body = (
+    <>
+      {pitch}
+      <div className="mt-3 rounded px-3 py-2 text-xs sm:text-[13px]" style={panelStyle}>
+        {bench.length > 0 && <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1"><span className="text-[11px] font-extrabold uppercase tracking-[0.2em]" style={{ color: spec.panelHead }}>Subs</span>
+          {bench.map((p) => <span key={p.player} className="whitespace-nowrap uppercase"><b style={{ color: spec.panelHead }}>{p.jersey_number ?? "–"}</b> <PlayerLink p={p} className="font-bold">{lab(p)}</PlayerLink></span>)}</div>}
+        {manager && <div className={bench.length ? "mt-1.5" : ""}><span className="text-[11px] font-extrabold uppercase tracking-[0.2em]" style={{ color: spec.panelHead }}>Head coach</span> <b className="uppercase">{manager.name}</b></div>}
       </div>
-      {spec.subs === "none" && subs && <div className="mt-3 opacity-95">{subs}</div>}
-      {manager && spec.subs !== "left" && <p className="mt-2 text-xs font-semibold uppercase tracking-widest opacity-80">Coach: {manager.name}</p>}
-      {spec.footer && <div className="mt-2 text-center text-xs font-extrabold uppercase tracking-[0.2em] opacity-90">{spec.footer}</div>}
+    </>);
+
+  return (
+    <div className="overflow-hidden p-3 sm:p-5" style={{ ...font, background: spec.frame, color: spec.ink, borderRadius: spec.round > 30 ? 28 : spec.round, boxShadow: "0 22px 60px -28px rgba(0,0,0,.75)" }} aria-label={`${team} line-up, ${starters.length} starters`}>
+      {spec.head !== "bottom" && <div className="mb-3">{head}</div>}
+      {body}
+      {spec.head === "bottom" && <div className="mt-3">{head}</div>}
+      {spec.footer && <div className="mt-3 text-center text-xs font-extrabold uppercase tracking-[0.3em] opacity-90">{spec.footer}</div>}
     </div>
   );
 }

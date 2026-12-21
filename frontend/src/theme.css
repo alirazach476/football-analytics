@@ -28,7 +28,9 @@ body { font-family: "Inter Variable", Inter, system-ui, sans-serif; }
 [data-comp="COPA"] .section-title::before { display: none; }
 
 /* tabs */
-.tab-btn { position: relative; isolation: isolate; padding: .6rem 1.2rem; font-family: var(--font-display); text-transform: uppercase; letter-spacing: .08em; font-weight: 600; font-size: .85rem; white-space: nowrap; transition: color .2s; }
+.tab-btn { position: relative; isolation: isolate; padding: .7rem 1.25rem; font-family: var(--font-display); text-transform: uppercase; letter-spacing: .08em; font-weight: 700; font-size: .95rem; white-space: nowrap; transition: color .2s, background .2s; border-radius: calc(var(--r) / 3); opacity: .92; }
+.tab-btn:hover { background: color-mix(in srgb, var(--c-primary) 14%, transparent); opacity: 1; }
+.tab-btn[aria-selected="true"] { opacity: 1; }
 .tab-btn[aria-selected="true"] { color: var(--c-on-primary); }
 .tab-btn .tab-bg { position: absolute; inset: 2px 0; background: linear-gradient(135deg, var(--c-primary), color-mix(in srgb, var(--c-primary) 60%, var(--c-secondary))); transform: skewX(var(--tab-skew)); border-radius: calc(var(--r) / 3); z-index: -1; box-shadow: 0 8px 22px -10px var(--c-primary); }
 [data-comp="EURO"] .tab-btn .tab-bg { border-radius: 999px; }
@@ -60,3 +62,6 @@ body { font-family: "Inter Variable", Inter, system-ui, sans-serif; }
 .td { padding-top: .55rem; padding-bottom: .55rem; }
 tbody tr:nth-child(even) { background: color-mix(in srgb, var(--c-primary) 5%, transparent); }
 thead th { border-bottom: 2px solid var(--c-primary); }
+
+/* the section under the tab bar is at least a screen tall, so a tab click can always bring its start to the top */
+.tabs-bar + * { min-height: calc(100vh - 90px); }

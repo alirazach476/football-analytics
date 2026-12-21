@@ -11,7 +11,7 @@ import EditionScorecard from "./EditionScorecard";
 import { SCORE } from "../../data/broadcast";
 import { finalLogo } from "../../data/finalLogos";
 
-export interface TimelineEvt { minute?: number | null; minute_added?: number | null; kind: string; detail_type?: string | null; card?: string | null; team_name: string; player?: string | null; other_player?: string | null; assist?: string | null; player_key?: number | null; assist_key?: number | null; side: "home" | "away"; scoring_side: "home" | "away" }
+export interface TimelineEvt { short?: string | null; minute?: number | null; minute_added?: number | null; kind: string; detail_type?: string | null; card?: string | null; team_name: string; player?: string | null; other_player?: string | null; assist?: string | null; player_key?: number | null; assist_key?: number | null; side: "home" | "away"; scoring_side: "home" | "away" }
 
 /** Lower-third scorer tags: angled team-colour tags with a white minute box, sliding in one after the other. */
 export function GoalScorers({ events, side, color }: { events: TimelineEvt[]; side: "home" | "away"; color: string }) {

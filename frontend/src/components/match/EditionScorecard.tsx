@@ -6,7 +6,7 @@ import { FAMILY, FlagShape, SCORE, ScoreSpec } from "../../data/broadcast";
 import { isPlaceholder } from "../../data/countries";
 import { MatchRow, fmtMinute, statusOf } from "./matchUtils";
 import type { TimelineEvt } from "./MatchScoreboard";
-import { tagName } from "./FootballPitch";
+import { shortLabel } from "./FootballPitch";
 
 interface Goal { key?: number | null; name: string; mins: { t: string; tag: string }[] }
 
@@ -14,7 +14,7 @@ interface Goal { key?: number | null; name: string; mins: { t: string; tag: stri
 function goalsOf(events: TimelineEvt[], side: "home" | "away", group: boolean): Goal[] {
   const out: Goal[] = [];
   events.filter((e) => (e.kind === "Goal" || e.kind === "Own goal") && e.scoring_side === side).forEach((g) => {
-    const name = g.player ? tagName(g.player) : "GOAL"; const tag = g.kind === "Own goal" ? " (OG)" : g.detail_type === "Penalty" ? " (P)" : ""; const t = fmtMinute(g.minute, g.minute_added);
+    const name = g.player ? shortLabel(g) : "GOAL"; const tag = g.kind === "Own goal" ? " (OG)" : g.detail_type === "Penalty" ? " (P)" : ""; const t = fmtMinute(g.minute, g.minute_added);
     const prev = group ? out.find((o) => o.name === name) : undefined;
     if (prev) prev.mins.push({ t, tag }); else out.push({ key: g.player_key, name, mins: [{ t, tag }] });
   });

@@ -1,4 +1,4 @@
-import { ReactNode, useEffect, useState } from "react";
+import { ReactNode, useEffect, useRef, useState } from "react";
 import { animate, motion } from "framer-motion";
 import clsx from "clsx";
 import { AlertTriangle, Clock, Info, Sparkles } from "lucide-react";
@@ -45,17 +45,32 @@ export function KpiCard({ label, value, hint, icon, accent }: { label: string; v
   );
 }
 
+/** Section tabs: a sticky, high-contrast bar that stays in view while scrolling. Picking a tab scrolls the page so that section starts right under the bar. */
 export function Tabs({ tabs, value, onChange, id = "tabs" }: { tabs: string[]; value: string; onChange: (v: string) => void; id?: string }) {
-  return (
-    <div role="tablist" className="no-scrollbar flex gap-1 overflow-x-auto border-b-2 pb-1.5" style={{ borderColor: "color-mix(in srgb, var(--c-primary) 35%, transparent)" }}>
-      {tabs.map((t) => (
-        <button key={t} role="tab" aria-selected={t === value} onClick={() => onChange(t)} className="tab-btn" style={{ color: t === value ? undefined : "var(--c-muted)" }}>
-          {t === value && <motion.span layoutId={`${id}-bg`} className="tab-bg" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
-          {t}
-        </button>
-      ))}
+  const ref = useRef<HTMLDivElement>(null); const mark = useRef<HTMLSpanElement>(null);
+  const pick = (t: string) => {
+    onChange(t);
+    requestAnimationFrame(() => requestAnimationFrame(() => {
+      const el = ref.current; const m = mark.current; if (!el || !m) return;
+      const stickyTop = parseFloat(getComputedStyle(el).top) || 0;
+      const y = m.getBoundingClientRect().top + window.scrollY - stickyTop;   // the marker is not sticky, so it gives the bar's natural place
+      if (Math.abs(window.scrollY - y) > 4) window.scrollTo({ top: y, behavior: "smooth" });
+    }));
+  };
+  return (<>
+    <span ref={mark} aria-hidden className="block h-0" />
+    <div ref={ref} className="tabs-bar sticky top-[57px] z-20 -mx-2 px-2 py-2 lg:top-0">
+      <div role="tablist" aria-label="Sections" className="no-scrollbar flex gap-1.5 overflow-x-auto rounded-2xl border p-1.5 shadow-xl backdrop-blur-md"
+        style={{ background: "color-mix(in srgb, var(--c-bg) 88%, transparent)", borderColor: "color-mix(in srgb, var(--c-primary) 40%, transparent)" }}>
+        {tabs.map((t) => (
+          <button key={t} role="tab" aria-selected={t === value} onClick={() => pick(t)} className="tab-btn" style={{ color: t === value ? undefined : "var(--c-ink)" }}>
+            {t === value && <motion.span layoutId={`${id}-bg`} className="tab-bg" transition={{ type: "spring", stiffness: 420, damping: 34 }} />}
+            {t}
+          </button>
+        ))}
+      </div>
     </div>
-  );
+  </>);
 }
 
 export function PageHeader({ title, subtitle, right, eyebrow }: { title: string; subtitle?: ReactNode; right?: ReactNode; eyebrow?: string }) {

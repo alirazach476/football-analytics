@@ -7,7 +7,7 @@ import { teamPalette } from "../../data/teamColors";
 import EditionLineup from "./EditionLineup";
 import { LINEUP } from "../../data/broadcast";
 
-export interface Player { team_name: string; player_key?: number | null; player: string; jersey_number?: number | null; is_starter?: boolean | null; minutes_played?: number | null; note?: string | null; primary_position?: string | null; line?: string | null }
+export interface Player { team_name: string; player_key?: number | null; player: string; short?: string | null; jersey_number?: number | null; is_starter?: boolean | null; minutes_played?: number | null; note?: string | null; primary_position?: string | null; line?: string | null }
 
 // recorded position -> short code, formation line and lateral weight (left 0 .. right 1). Unknown positions are never guessed.
 const POS: Record<string, [string, "GK" | "DF" | "DM" | "MF" | "AM" | "FW", number]> = {
@@ -22,6 +22,17 @@ const POS: Record<string, [string, "GK" | "DF" | "DM" | "MF" | "AM" | "FW", numb
 };
 export const LINES: ("FW" | "AM" | "MF" | "DM" | "DF" | "GK")[] = ["FW", "AM", "MF", "DM", "DF", "GK"];     // attack at the top of the pitch
 export const info = (p: Player) => POS[p.primary_position ?? ""];
+const PARTICLES = new Set(["de", "di", "da", "das", "do", "dos", "del", "della", "van", "von", "der", "den", "la", "le", "mac", "mc", "ter", "ten", "el", "al", "bin", "lo", "dal", "dalla", "st", "st."]);
+/** Surname of a SHORT broadcast name (e.g. "Lionel Messi" -> MESSI, "Rodrigo De Paul" -> DE PAUL). Only used on the sourced short name, never on full legal names. */
+export const surname = (n: string) => { const w = n.trim().split(/\s+/); let i = w.length - 1; while (i > 0 && PARTICLES.has(w[i - 1].toLowerCase())) i--; return w.slice(i).join(" ").toUpperCase(); };
+/** Label for graphics: the sourced short name when the data has one, otherwise the old rule (full name when it has 3+ words). */
+export const shortLabel = (p: { player?: string | null; short?: string | null }) => (p.short ? surname(p.short) : tagName(p.player ?? ""));
+/** Labels for one team: short surnames, with the first initial added where two players of the team would share a label (e.g. J. NEVES / R. NEVES). */
+export const teamLabels = (ps: { player: string; short?: string | null }[]) => {
+  const base = new Map(ps.map((p) => [p.player, shortLabel(p)])); const count = new Map<string, number>();
+  base.forEach((l) => count.set(l, (count.get(l) ?? 0) + 1));
+  return (p: { player: string; short?: string | null }) => { const l = base.get(p.player) ?? shortLabel(p); if ((count.get(l) ?? 0) < 2) return l; const first = (p.short ?? p.player).trim().split(/\s+/)[0]; return first && first.toUpperCase() !== l ? `${first[0].toUpperCase()}. ${l}` : l; };
+};
 export const tagName = (n: string) => { const w = n.trim().split(/\s+/); return (w.length <= 2 ? w[w.length - 1] : n).toUpperCase(); };   // long legal names are shown in full: a surname guess would be wrong for many
 
 /** Dark pitch with bright markings (own half at the bottom, goal box under the keeper), like a TV line-up graphic. */
@@ -59,7 +70,7 @@ function PlayerCard({ p, kit }: { p: Player; kit: string }) {
         <div className="flex items-center justify-between bg-black px-1 py-px leading-none"><span className="text-[9px] font-bold text-white sm:text-[10px]">{code}</span><span className="font-display text-xs font-bold sm:text-sm" style={{ color: "#22e07a" }}>{p.jersey_number ?? "–"}</span></div>
         <div className="aspect-[15/16] w-full"><Avatar kit={kit} gk={info(p)?.[1] === "GK"} /></div>
       </div>
-      <div className="-mt-px line-clamp-3 min-h-[2.7em] rounded-b-[4px] px-0.5 py-0.5 text-center text-[8px] font-extrabold leading-tight tracking-wide text-black sm:text-[10px]" style={{ background: "#e8ff2e" }}>{tagName(p.player)}</div>
+      <div className="-mt-px line-clamp-3 min-h-[2.7em] rounded-b-[4px] px-0.5 py-0.5 text-center text-[8px] font-extrabold leading-tight tracking-wide text-black sm:text-[10px]" style={{ background: "#e8ff2e" }}>{shortLabel(p)}</div>
     </div>
   );
   return p.player_key ? <Link to={`/player/${p.player_key}`} className="contents" aria-label={`Open ${p.player}`}>{body}</Link> : body;
@@ -93,7 +104,7 @@ export type Layout = ReturnType<typeof layoutOf>;
 export interface Manager { name: string; source: string; level: string }
 export default function TeamLineup({ team, players, color, manager, themeKey }: { team: string; players: Player[]; color?: string; manager?: Manager; themeKey?: string }) {
   const lay = layoutOf(players);
-  if (themeKey && LINEUP[themeKey] && lay.usePitch) return <EditionLineup team={team} layout={lay} manager={manager} themeKey={themeKey} />;
+  if (themeKey && LINEUP[themeKey] && lay.starters.length > 0) return <EditionLineup team={team} layout={lay} manager={manager} themeKey={themeKey} />;
   const [c1, c2] = teamPalette(team, [color ?? "#334155", "#94a3b8"]);
   const starters = players.filter((p) => p.is_starter), bench = players.filter((p) => !p.is_starter);
   const usePitch = starters.length >= 9 && starters.every((p) => info(p));

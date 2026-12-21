@@ -3,6 +3,8 @@ import { useApiQuery } from "../../api";
 import { Callout, KpiCard, PageHeader } from "../../components/ui";
 import { SelectField } from "../../components/controls";
 import ChartSection from "../../components/ChartSection";
+import TeamCrest from "../../components/TeamCrest";
+import CountryFlag from "../../components/CountryFlag";
 import { Block, ComingSoonNote, Loading, T, sign, useTable } from "./kit";
 
 const MEASURES = ["matches", "win_pct", "points_per_match", "goals_for", "goals_against", "goal_diff", "clean_sheets"];
@@ -19,6 +21,12 @@ export default function Teams() {
     <div>
       <PageHeader title="Team analytics" subtitle="Records cover only matches in the four collected competitions (no friendlies or qualifiers). Result = recorded score (extra time included, shoot-outs excluded)."
         right={<SelectField label="Team" value={team} onChange={setTeam} options={names} />} />
+      <div className="card mb-6 flex flex-wrap items-center gap-5 p-5" style={{ background: "linear-gradient(120deg, color-mix(in srgb, var(--c-primary) 22%, var(--c-card, transparent)), transparent 75%)" }}>
+        <TeamCrest team={team} size={96} />
+        <div className="min-w-0"><div className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "var(--c-muted)" }}>National team</div>
+          <div className="mt-1 flex items-center gap-3 font-display text-3xl font-extrabold uppercase sm:text-4xl"><CountryFlag country={team} size={40} />{team}</div>
+          <p className="mt-1 text-xs" style={{ color: "var(--c-muted)" }}>Crest of the national football association.</p></div>
+      </div>
       {!s ? <Loading /> : none ? <Callout tone="info">No played matches for this team yet.</Callout> : <>
         <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">
           <KpiCard label="Matches" value={s.matches} /><KpiCard label="W-D-L" value={`${s.wins}-${s.draws}-${s.losses}`} /><KpiCard label="Win %" value={`${s.win_pct}%`} />

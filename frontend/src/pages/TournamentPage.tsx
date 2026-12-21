@@ -1,5 +1,4 @@
 import Mascot from "../components/Mascot";
-import TeamCrest from "../components/TeamCrest";
 import QualifyingDraw from "../components/QualifyingDraw";
 import { useMemo, useState } from "react";
 import { Link, Navigate, useNavigate, useParams } from "react-router-dom";
@@ -61,7 +60,7 @@ export default function TournamentPage() {
           </div>
           {!soon && m.champion && <motion.div initial={{ y: 30, opacity: 0 }} animate={{ y: 0, opacity: 1 }} transition={{ delay: 0.4 }} className="relative overflow-hidden px-8 py-6 text-center text-slate-900 shadow-2xl" style={{ background: "linear-gradient(145deg,#fde68a,#f59e0b)", borderRadius: "var(--r)" }}>
             <Trophy className="mx-auto mb-1" size={34} /><div className="text-[11px] font-extrabold uppercase tracking-[0.3em]">Champion</div>
-            <div className="mt-1 flex items-center justify-center gap-2 font-display text-3xl font-extrabold uppercase"><TeamCrest team={m.champion} size={40} />{m.champion}</div>
+            <div className="mt-1 flex items-center justify-center gap-2 font-display text-3xl font-extrabold uppercase"><CountryFlag country={m.champion} size={34} />{m.champion}</div>
             {m.runnerUp && <div className="mt-1 flex items-center justify-center gap-1.5 text-xs font-semibold opacity-80">runner-up <CountryFlag country={m.runnerUp} size={18} />{m.runnerUp}</div>}</motion.div>}
           <Mascot themeKey={theme.key} name={m.edition} />
         </div>

@@ -481,7 +481,7 @@
  },
  "copa-2028": {
   "logo": "/logos/copa-2028.png",
-  "banner": null,
+  "banner": "/logos/copa-2028-banner.webp",
   "palette": [
    "#092e85",
    "#d62c20",
@@ -521,7 +521,7 @@
  },
  "wc-2030": {
   "logo": "/logos/wc-2030.png",
-  "banner": null,
+  "banner": "/logos/wc-2030-banner.webp",
   "palette": [
    "#e20814",
    "#08a74d",
@@ -538,5 +538,17 @@
    304,
    316
   ]
+ },
+ "wc-1998": {
+  "logo": "/logos/wc-1998.png",
+  "banner": "/logos/wc-1998-banner.webp"
+ },
+ "fin-2022": {
+  "logo": "/logos/fin-2022.png",
+  "banner": "/logos/fin-2022-banner.webp"
+ },
+ "fin-2026": {
+  "logo": "/logos/fin-2026.png",
+  "banner": "/logos/fin-2026-banner.webp"
  }
 }

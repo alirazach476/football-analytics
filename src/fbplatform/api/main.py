@@ -260,7 +260,7 @@ _POS = {"Goalkeeper": "GK", "Defender": "DF", "Center Back": "DF", "Left Center 
 
 
 def _lineups(match_key: int) -> pd.DataFrame:
-    df = Q.q("""select t.team_name, a.player_key, coalesce(p.full_name, a.player_name_raw) player, a.jersey_number, a.is_starter, a.minutes_played, p.primary_position
+    df = Q.q("""select t.team_name, a.player_key, coalesce(p.full_name, a.player_name_raw) player, p.display_name as short, a.jersey_number, a.is_starter, a.minutes_played, p.primary_position
                 from wh.fact_player_appearances a join wh.dim_team t using (team_key) left join wh.dim_player p using (player_key)
                 where a.match_key = %s order by t.team_name, a.is_starter desc nulls last, a.jersey_number""", (int(match_key),))
     df["line"] = df.primary_position.map(_POS)               # unknown positions stay empty: never guessed
@@ -298,6 +298,10 @@ def match_center(match_key: int):
     tl["assist"] = [amap.get((float(r.minute), 0 if pd.isna(r.minute_added) else float(r.minute_added), r.player)) if r.kind == "Goal" else None for r in tl.itertuples()]
     akey = {(float(r.minute), 0 if pd.isna(r.minute_added) else float(r.minute_added), r.player): int(r.assist_key) for r in ass.itertuples() if r.assist_key is not None and not pd.isna(r.assist_key)}
     tl["assist_key"] = [akey.get((float(r.minute), 0 if pd.isna(r.minute_added) else float(r.minute_added), r.player)) if r.kind == "Goal" else None for r in tl.itertuples()]
+    # short broadcast name (StatsBomb nickname, Wyscout short name or the family name from the squad lists) for scorecards; the full name stays in "player"
+    keys = sorted({int(k) for k in tl.player_key.dropna()})
+    short = dict(Q.q("select player_key, display_name from wh.dim_player where player_key = any(%s)", (keys,)).itertuples(index=False)) if keys else {}
+    tl["short"] = [short.get(int(k)) if k is not None and not pd.isna(k) else None for k in tl.player_key]
     goals = tl[tl.kind.isin(["Goal", "Own goal"])]
     mg = Q.q("""select mm.side, mm.manager_name, mm.source, mm.level from wh.fact_match_managers mm where mm.match_key = %s""", (int(match_key),))
     managers = {r.side: dict(name=r.manager_name, source=r.source, level=r.level) for r in mg.itertuples()}

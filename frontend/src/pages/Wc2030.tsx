@@ -20,6 +20,8 @@ export default function Wc2030() {
       <Link to="/competition/wc" className="mb-3 inline-block text-sm font-semibold" style={{ color: "var(--c-primary)" }}>← FIFA World Cup</Link>
       <section className="relative mb-6 overflow-hidden rounded-3xl border" style={{ borderColor: "var(--c-border)", background: `linear-gradient(120deg, ${t.heroFrom}, ${t.heroTo})` }}>
         <img src="/logos/fifa.png" alt="FIFA logo" className="absolute right-4 top-4 h-10 rounded-lg bg-white p-1 object-contain" />
+        {t.banner && <img src={t.banner} alt="" className="absolute inset-0 h-full w-full object-cover opacity-35" />}
+        <div className="absolute inset-0" style={{ background: "linear-gradient(95deg, rgba(255,248,235,.92) 0%, rgba(255,248,235,.7) 55%, rgba(255,248,235,.25) 100%)" }} />
         <div className="pattern-rings absolute inset-0" style={{ filter: "invert(1)", opacity: 0.25 }} />
         <div className="relative flex flex-wrap items-center gap-8 p-6 sm:p-10">
           <motion.img initial={{ scale: 0.8, opacity: 0, rotate: -4 }} animate={{ scale: 1, opacity: 1, rotate: 0 }} src={t.logo} alt="FIFA World Cup 2030 logo" className="h-44 w-44 object-contain drop-shadow-xl sm:h-56 sm:w-56" />
