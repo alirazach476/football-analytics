@@ -21,11 +21,15 @@ export default function Teams() {
     <div>
       <PageHeader title="Team analytics" subtitle="Records cover only matches in the four collected competitions (no friendlies or qualifiers). Result = recorded score (extra time included, shoot-outs excluded)."
         right={<SelectField label="Team" value={team} onChange={setTeam} options={names} />} />
-      <div className="card mb-6 flex flex-wrap items-center gap-5 p-5" style={{ background: "linear-gradient(120deg, color-mix(in srgb, var(--c-primary) 22%, var(--c-card, transparent)), transparent 75%)" }}>
-        <TeamCrest team={team} size={96} />
-        <div className="min-w-0"><div className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "var(--c-muted)" }}>National team</div>
-          <div className="mt-1 flex items-center gap-3 font-display text-3xl font-extrabold uppercase sm:text-4xl"><CountryFlag country={team} size={40} />{team}</div>
-          <p className="mt-1 text-xs" style={{ color: "var(--c-muted)" }}>Crest of the national football association.</p></div>
+      <div className="card mb-6 grid grid-cols-[auto_minmax(0,1fr)] items-center gap-4 p-4 sm:gap-6 sm:p-5" style={{ background: "linear-gradient(120deg, color-mix(in srgb, var(--c-primary) 22%, var(--c-card, transparent)), transparent 75%)" }}>
+        <div className="grid h-24 w-24 place-items-center rounded-2xl bg-white p-3 shadow-lg ring-1 ring-black/10 sm:h-28 sm:w-28">
+          <TeamCrest team={team} size={84} plain className="!h-full !w-full" />
+        </div>
+        <div className="min-w-0">
+          <div className="text-[11px] font-bold uppercase tracking-[0.22em]" style={{ color: "var(--c-muted)" }}>National team</div>
+          <div className="mt-1 flex min-w-0 items-center gap-3"><CountryFlag country={team} size={40} className="shrink-0" /><span className="truncate font-display text-3xl font-extrabold uppercase leading-none sm:text-4xl">{team}</span></div>
+          <p className="mt-2 text-xs" style={{ color: "var(--c-muted)" }}>Crest of the national football association.</p>
+        </div>
       </div>
       {!s ? <Loading /> : none ? <Callout tone="info">No played matches for this team yet.</Callout> : <>
         <div className="mb-8 grid grid-cols-2 gap-4 md:grid-cols-3 xl:grid-cols-6">

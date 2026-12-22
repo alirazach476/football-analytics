@@ -1,6 +1,6 @@
 import { ReactNode, useEffect, useState } from "react";
 import { NavLink, useLocation } from "react-router-dom";
-import { Activity, BarChart3, Bot, Brain, CalendarDays, ChevronDown, Cog, Crosshair, Database, Home, LineChart, Menu, PieChart, Ruler, Shield, Sigma, Target, Trophy, Users, Wrench, X } from "lucide-react";
+import { Activity, BarChart3, Bot, Brain, CalendarDays, ChevronDown, Cog, Crosshair, Database, Home, LineChart, Menu, PieChart, Ruler, Shield, Sigma, Target, Trophy, Users, Volleyball, Wrench, X } from "lucide-react";
 import { useHealth, useTournaments } from "../api";
 import { ThemeOverrideCtx, useRouteTheme } from "../theme/useTheme";
 import { THEMES } from "../theme/editions";
@@ -40,6 +40,7 @@ function Sidebar({ onNavigate }: { onNavigate: () => void }) {
       <Heading>Match center</Heading>
       <NavItem to="/fixtures" icon={<CalendarDays size={17} />}>Fixtures &amp; results</NavItem>
       <NavItem to="/champions" icon={<Trophy size={17} />}>Champions &amp; trophies</NavItem>
+      <NavItem to="/balls" icon={<Volleyball size={17} />}>Match balls</NavItem>
       <Heading>Tournaments</Heading>
       {COMPS.map(([id, label, flag]) => {
         const list = eds.filter((e) => e.competition === id); const isOpen = open === id;
