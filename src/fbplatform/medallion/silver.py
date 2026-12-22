@@ -17,6 +17,7 @@ import json
 import re
 import unicodedata
 
+import numpy as np
 import pandas as pd
 
 from ..config import DATA
@@ -357,7 +358,11 @@ def attach_shootouts(m: pd.DataFrame) -> tuple[pd.DataFrame, dict]:
             continue
         m.at[i, "shootout_winner_side"], m.at[i, "shootout_winner_source"] = side, "martj42_shootouts"
         attached += 1
-    return m, dict(shootouts_attached=attached, shootout_conflicts_with_pen_scores=conflict)
+    # shoot-outs with a recorded score but no martj42 shoot-out row (e.g. a two-legged tie's second leg): the score decides the side
+    from_pens = m.shootout_winner_side.isna() & m.home_pen.notna() & m.away_pen.notna() & (m.home_pen != m.away_pen)
+    m.loc[from_pens, "shootout_winner_side"] = np.where(m.loc[from_pens, "home_pen"] > m.loc[from_pens, "away_pen"], "home", "away")
+    m.loc[from_pens, "shootout_winner_source"] = "shootout_score"
+    return m, dict(shootouts_attached=attached, shootout_conflicts_with_pen_scores=conflict, shootout_side_from_score=int(from_pens.sum()))
 
 
 def build() -> dict:

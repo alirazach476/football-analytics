@@ -485,6 +485,21 @@ def enrich_and_goals():
                                       ours=f"{x.match_date} {x.home_score}-{x.away_score} [{x.primary_provider}]", wikipedia=f"{r.date} {sc[0]}-{sc[1]}"))
                 if not same_score:   # never overwrite; attach the other source's score as a note (e.g. abandoned / awarded results)
                     u["score_note"] = f"Wikipedia lists {sc[0]}-{sc[1]} (on-pitch score kept; the match may have been abandoned or the result awarded)"
+        if r.pens and pd.isna(x.home_pen):                         # shootout score: martj42 records only the winner
+            hp, ap = r.pens if same_side else (r.pens[1], r.pens[0])
+            w = "home" if hp > ap else "away"
+            # the recorded SHOOT-OUT winner (martj42 note), not the result of the leg: in a two-legged tie the leg can be won by the other side
+            sw = re.search(r"shoot-?out winner:\s*(.+)", str(x.score_note or ""), re.I)
+            known = None
+            if sw:
+                known = "home" if mcn(sw.group(1)) == mcn(str(x.home_team_raw)) else "away" if mcn(sw.group(1)) == mcn(str(x.away_team_raw)) else "?"
+            elif pd.notna(x.home_score) and int(x.home_score) == int(x.away_score) and x.winner in ("home", "away"):
+                known = x.winner
+            if known is None or known == w:
+                u["home_pen"], u["away_pen"] = hp, ap
+            else:
+                conflicts.append(dict(season_id=r.season_id, kind="shootout_winner", date=r.date, match=f"{r.home_target or r.home_cc} v {r.away_target or r.away_cc}",
+                                      ours=f"shoot-out winner {known} [{x.primary_provider}]", wikipedia=f"pens {r.pens[0]}-{r.pens[1]}"))
         if pd.isna(x.referee_raw) and r.referee:
             u["referee_raw"] = f"{r.referee} ({r.referee_country})" if r.referee_country else r.referee
         if pd.isna(x.attendance) and pd.notna(r.attendance):      # 0 is a real value: match played behind closed doors

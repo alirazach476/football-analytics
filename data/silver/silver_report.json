@@ -24,7 +24,8 @@
  "awards": 440,
  "shootouts": {
   "shootouts_attached": 71,
-  "shootout_conflicts_with_pen_scores": 0
+  "shootout_conflicts_with_pen_scores": 0,
+  "shootout_side_from_score": 2
  },
  "scorer_links": {
   "goal_events_considered": 3236,
